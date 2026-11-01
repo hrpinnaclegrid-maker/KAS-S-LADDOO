@@ -34,10 +34,17 @@ export default function GlobalHeader() {
       </a>
 
       {/* Top Announcement Bar */}
-      <div className="bg-forest text-cream text-[11px] sm:text-xs py-2 px-4 text-center font-medium tracking-wide flex items-center justify-center gap-2 border-b border-forest-muted z-50 relative">
-        <Sparkles className="w-3.5 h-3.5 text-gold-300 animate-pulse shrink-0" aria-hidden="true" />
+      <div className="bg-forest text-cream text-[11px] sm:text-xs py-2 px-4 text-center font-medium tracking-wide flex items-center justify-center gap-2.5 border-b border-forest-muted z-50 relative">
+        <span className="inline-flex items-center gap-1.5 bg-emerald-900/90 border border-emerald-400/50 text-emerald-200 px-2.5 py-0.5 rounded-full font-bold text-[10px] sm:text-[11px] tracking-wide shrink-0 shadow-sm">
+          {/* Authentic Green Vegetarian Symbol */}
+          <span className="w-3 h-3 rounded-sm border border-emerald-400 flex items-center justify-center bg-white shrink-0" aria-hidden="true">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+          </span>
+          100% VEGETARIAN
+        </span>
+        <Sparkles className="w-3.5 h-3.5 text-gold-300 animate-pulse shrink-0 hidden xs:inline" aria-hidden="true" />
         <span className="truncate">
-          KAS Nourish &amp; Nurture Foods • 100% Homemade • Handmade • No Artificial Sweetener
+          KAS Nourish &amp; Nurture Foods • 100% Homemade • Handmade • Desi Cow Ghee • No Artificial Sweetener
         </span>
       </div>
 
@@ -98,6 +105,14 @@ export default function GlobalHeader() {
 
             {/* Header Right Actions */}
             <div className="flex items-center gap-2.5 sm:gap-3">
+              {/* 100% Pure Vegetarian Trust Pill */}
+              <div className="hidden sm:flex items-center gap-1.5 bg-emerald-50 text-emerald-800 border border-emerald-300/80 px-2.5 py-1.5 rounded-xl text-xs font-semibold shadow-xs">
+                <span className="w-3.5 h-3.5 rounded-sm border border-emerald-600 flex items-center justify-center bg-white shrink-0" aria-hidden="true">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                </span>
+                <span>100% Vegetarian</span>
+              </div>
+
               {/* Order Tracking Quick Link */}
               <Link
                 href="/track"

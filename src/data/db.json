@@ -617,7 +617,7 @@
       "paymentMethod": "upi",
       "orderNotes": "",
       "id": "KAS-9466",
-      "status": "Dispatched",
+      "status": "Delivered",
       "statusHistory": [
         {
           "status": "Received",
@@ -628,6 +628,11 @@
           "status": "Dispatched",
           "timestamp": "2026-10-31T07:20:24.031Z",
           "note": "Status marked as Dispatched in kitchen portal"
+        },
+        {
+          "status": "Delivered",
+          "timestamp": "2026-11-01T09:41:26.252Z",
+          "note": "Status marked as Delivered by Dr. KAS Administrator"
         }
       ],
       "createdAt": "2026-10-24T07:28:50.733Z"

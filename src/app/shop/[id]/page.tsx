@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
@@ -20,6 +20,7 @@ import {
   Eye,
 } from "lucide-react";
 import { initialProducts } from "@/data/initialData";
+import { LadduProduct } from "@/types";
 import { useCart } from "@/context/CartContext";
 import { Container, Section, Badge, Button, Card, CardContent } from "@/components/ui";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
@@ -31,21 +32,41 @@ function ProductDetailContent() {
 
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
+  const [productList, setProductList] = useState<LadduProduct[]>(initialProducts);
 
-  const product = initialProducts.find((p) => p.id === productId) || initialProducts[0];
-  const relatedProducts = initialProducts
+  useEffect(() => {
+    fetch("/api/products")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && Array.isArray(data.products) && data.products.length > 0) {
+          setProductList(data.products);
+        }
+      })
+      .catch((err) => console.error("Error fetching products:", err));
+  }, []);
+
+  const product = productList.find((p) => p.id === productId) || initialProducts.find((p) => p.id === productId) || initialProducts[0];
+  const relatedProducts = productList
     .filter((p) => p.id !== product.id && p.category === product.category)
     .slice(0, 3);
 
   const handleAdd = () => {
+    if (!product.inStock) {
+      alert(`"${product.name}" is currently unavailable / out of stock.`);
+      return;
+    }
     addToCart(product, quantity);
     setAdded(true);
     setTimeout(() => setAdded(false), 2000);
   };
 
-  const whatsappMessage = encodeURIComponent(
-    `Namaste Dr. KAS'S Team! 🙏 I want to order ${quantity} box(es) of "${product.name}" (₹${product.price * quantity}). Please share payment details and dispatch status.`
-  );
+  const whatsappMessage = product.inStock
+    ? encodeURIComponent(
+        `Namaste Dr. KAS'S Team! 🙏 I want to order ${quantity} box(es) of "${product.name}" (₹${product.price * quantity}). Please share payment details and dispatch status.`
+      )
+    : encodeURIComponent(
+        `Namaste Dr. KAS'S Team! 🙏 I am interested in ordering "${product.name}", but it shows currently unavailable. Could you please notify me when the next fresh batch is prepared?`
+      );
 
   return (
     <div className="py-8 sm:py-14 space-y-12">
@@ -157,24 +178,40 @@ function ProductDetailContent() {
 
               {/* Price, Quantity & Purchase Actions */}
               <div className="bg-gradient-to-br from-white to-[#FAF6EE] rounded-3xl p-5 sm:p-6 border border-[#E8DEC9] shadow-sm space-y-4">
-                <div className="flex items-baseline justify-between pb-3 border-b border-[#EAE0CD]">
+                <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-[#EAE0CD]">
                   <div>
                     <span className="text-xs text-ink-muted block font-medium">{product.weight}</span>
                     <span className="font-serif font-bold text-3xl sm:text-4xl text-[#8A4B08]">₹{product.price}</span>
                   </div>
-                  <span className="text-xs font-bold text-emerald-800 bg-emerald-100/80 border border-emerald-300 px-3 py-1 rounded-full shadow-xs">
-                    Fresh Kitchen Batch
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-300 px-2.5 py-0.5 rounded-full">
+                      <span className="w-2 h-2 rounded-sm border border-emerald-600 flex items-center justify-center bg-white shrink-0">
+                        <span className="w-1 h-1 rounded-full bg-emerald-600"></span>
+                      </span>
+                      100% Vegetarian
+                    </span>
+                    <span
+                      className={`text-xs font-bold px-3 py-1 rounded-full shadow-xs flex items-center gap-1.5 ${
+                        product.inStock
+                          ? "text-emerald-800 bg-emerald-100/80 border border-emerald-300"
+                          : "text-rose-800 bg-rose-100/90 border border-rose-300"
+                      }`}
+                    >
+                      <span className={`w-2 h-2 rounded-full ${product.inStock ? "bg-emerald-600" : "bg-rose-600"}`}></span>
+                      {product.inStock ? "Available in Kitchen" : "Currently Unavailable"}
+                    </span>
+                  </div>
                 </div>
 
                 <div className="flex flex-col sm:flex-row gap-3">
                   {/* Quantity selector */}
-                  <div className="flex items-center justify-between sm:justify-center gap-3 bg-white border border-[#E2D6C0] rounded-2xl px-4 py-2.5 shadow-xs sm:w-auto">
+                  <div className={`flex items-center justify-between sm:justify-center gap-3 bg-white border border-[#E2D6C0] rounded-2xl px-4 py-2.5 shadow-xs sm:w-auto ${!product.inStock ? "opacity-50 pointer-events-none" : ""}`}>
                     <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">Qty</span>
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                        className="w-7 h-7 rounded-lg bg-[#FAF5EB] hover:bg-[#EAE0CD] text-ink-dark flex items-center justify-center font-bold transition-colors"
+                        disabled={!product.inStock}
+                        className="w-7 h-7 rounded-lg bg-[#FAF5EB] hover:bg-[#EAE0CD] text-ink-dark flex items-center justify-center font-bold transition-colors disabled:cursor-not-allowed"
                         aria-label="Decrease quantity"
                       >
                         <Minus className="w-3.5 h-3.5" />
@@ -184,7 +221,8 @@ function ProductDetailContent() {
                       </span>
                       <button
                         onClick={() => setQuantity(quantity + 1)}
-                        className="w-7 h-7 rounded-lg bg-[#FAF5EB] hover:bg-[#EAE0CD] text-ink-dark flex items-center justify-center font-bold transition-colors"
+                        disabled={!product.inStock}
+                        className="w-7 h-7 rounded-lg bg-[#FAF5EB] hover:bg-[#EAE0CD] text-ink-dark flex items-center justify-center font-bold transition-colors disabled:cursor-not-allowed"
                         aria-label="Increase quantity"
                       >
                         <Plus className="w-3.5 h-3.5" />
@@ -193,32 +231,42 @@ function ProductDetailContent() {
                   </div>
 
                   {/* Add to Bag Button */}
-                  <button
-                    onClick={handleAdd}
-                    disabled={added}
-                    className="w-full sm:flex-1 py-3.5 px-6 rounded-2xl font-bold text-sm tracking-wide text-white transition-all duration-200 flex items-center justify-center gap-2.5 shadow-md hover:shadow-lg active:translate-y-0 hover:-translate-y-0.5 cursor-pointer disabled:cursor-default"
-                    style={{
-                      background: added
-                        ? "#1C3D2B"
-                        : "linear-gradient(135deg, #B45309 0%, #C28833 50%, #8A3B05 100%)",
-                      color: "#FFFFFF",
-                      boxShadow: added
-                        ? "0 4px 14px rgba(28, 61, 43, 0.35)"
-                        : "0 6px 20px rgba(180, 83, 9, 0.35)",
-                    }}
-                  >
-                    {added ? (
-                      <>
-                        <CheckCircle2 className="w-5 h-5 text-emerald-300 shrink-0" />
-                        <span style={{ color: "#FFFFFF" }}>Added to Bag! ✓</span>
-                      </>
-                    ) : (
-                      <>
-                        <ShoppingBag className="w-5 h-5 text-white shrink-0" />
-                        <span style={{ color: "#FFFFFF" }}>Add to Bag &mdash; ₹{product.price * quantity}</span>
-                      </>
-                    )}
-                  </button>
+                  {product.inStock ? (
+                    <button
+                      onClick={handleAdd}
+                      disabled={added}
+                      className="w-full sm:flex-1 py-3.5 px-6 rounded-2xl font-bold text-sm tracking-wide text-white transition-all duration-200 flex items-center justify-center gap-2.5 shadow-md hover:shadow-lg active:translate-y-0 hover:-translate-y-0.5 cursor-pointer disabled:cursor-default"
+                      style={{
+                        background: added
+                          ? "#1C3D2B"
+                          : "linear-gradient(135deg, #B45309 0%, #C28833 50%, #8A3B05 100%)",
+                        color: "#FFFFFF",
+                        boxShadow: added
+                          ? "0 4px 14px rgba(28, 61, 43, 0.35)"
+                          : "0 6px 20px rgba(180, 83, 9, 0.35)",
+                      }}
+                    >
+                      {added ? (
+                        <>
+                          <CheckCircle2 className="w-5 h-5 text-emerald-300 shrink-0" />
+                          <span style={{ color: "#FFFFFF" }}>Added to Bag! ✓</span>
+                        </>
+                      ) : (
+                        <>
+                          <ShoppingBag className="w-5 h-5 text-white shrink-0" />
+                          <span style={{ color: "#FFFFFF" }}>Add to Bag &mdash; ₹{product.price * quantity}</span>
+                        </>
+                      )}
+                    </button>
+                  ) : (
+                    <button
+                      disabled
+                      className="w-full sm:flex-1 py-3.5 px-6 rounded-2xl font-bold text-sm tracking-wide text-stone-500 bg-stone-200 border border-stone-300 transition-all flex items-center justify-center gap-2 cursor-not-allowed shadow-none"
+                    >
+                      <span className="w-2 h-2 rounded-full bg-rose-500"></span>
+                      <span>Currently Unavailable (Out of Stock)</span>
+                    </button>
+                  )}
                 </div>
 
                 {/* WhatsApp Quick Order button */}
@@ -228,14 +276,18 @@ function ProductDetailContent() {
                   rel="noopener noreferrer"
                   className="w-full flex items-center justify-center gap-2.5 py-3.5 px-6 rounded-2xl text-sm font-bold tracking-wide transition-all duration-200 shadow-md hover:shadow-lg active:translate-y-0 hover:-translate-y-0.5 cursor-pointer group"
                   style={{
-                    backgroundColor: "#25D366",
+                    backgroundColor: product.inStock ? "#25D366" : "#475569",
                     color: "#FFFFFF",
-                    boxShadow: "0 4px 16px rgba(37, 211, 102, 0.35)",
+                    boxShadow: product.inStock
+                      ? "0 4px 16px rgba(37, 211, 102, 0.35)"
+                      : "0 4px 16px rgba(71, 85, 105, 0.25)",
                   }}
                 >
                   <WhatsAppIcon className="w-5 h-5 fill-white text-white shrink-0 group-hover:scale-110 transition-transform" />
                   <span style={{ color: "#FFFFFF" }} className="!text-white font-bold">
-                    Instant Order on WhatsApp Concierge
+                    {product.inStock
+                      ? "Instant Order on WhatsApp Concierge"
+                      : "Inquire on WhatsApp about Next Fresh Batch"}
                   </span>
                 </a>
               </div>

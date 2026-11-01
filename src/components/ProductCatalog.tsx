@@ -260,8 +260,15 @@ export default function ProductCatalog({
                         <div className="text-xs text-[#7C6A53]">{product.weight}</div>
                         <div className="text-xl font-serif font-bold text-[#27211A]">₹{product.price}</div>
                       </div>
-                      <span className="text-[11px] font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded">
-                        {product.inStock ? "Fresh In Kitchen" : "Next Batch Soon"}
+                      <span
+                        className={`text-[11px] font-semibold px-2 py-0.5 rounded flex items-center gap-1 ${
+                          product.inStock
+                            ? "text-emerald-800 bg-emerald-50 border border-emerald-200"
+                            : "text-rose-800 bg-rose-50 border border-rose-200"
+                        }`}
+                      >
+                        <span className={`w-1.5 h-1.5 rounded-full ${product.inStock ? "bg-emerald-500" : "bg-rose-500"}`}></span>
+                        {product.inStock ? "Available" : "Unavailable"}
                       </span>
                     </div>
 
@@ -278,12 +285,16 @@ export default function ProductCatalog({
                         onClick={() => handleAdd(product)}
                         disabled={!product.inStock}
                         className={`flex items-center justify-center space-x-1.5 py-2.5 rounded-xl text-xs font-semibold shadow-sm transition-all ${
-                          isAdded
+                          !product.inStock
+                            ? "bg-stone-200 text-stone-500 cursor-not-allowed border border-stone-300"
+                            : isAdded
                             ? "bg-[#1C3D2B] text-amber-300"
                             : "bg-gradient-to-r from-[#C28833] to-[#B37825] hover:from-[#B37825] hover:to-[#996515] text-white"
                         }`}
                       >
-                        {isAdded ? (
+                        {!product.inStock ? (
+                          <span>Unavailable</span>
+                        ) : isAdded ? (
                           <>
                             <Check className="w-3.5 h-3.5" />
                             <span>Added!</span>

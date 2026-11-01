@@ -492,19 +492,24 @@ export default function AdminDashboardModal({
 
                       <div className="flex items-center space-x-3">
                         <span
-                          className={`text-xs font-bold px-3 py-1 rounded-full ${
-                            p.inStock ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"
+                          className={`text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1.5 ${
+                            p.inStock ? "bg-emerald-100 text-emerald-800 border border-emerald-300" : "bg-rose-100 text-rose-800 border border-rose-300"
                           }`}
                         >
-                          {p.inStock ? "In Stock" : "Out of Stock"}
+                          <span className={`w-1.5 h-1.5 rounded-full ${p.inStock ? "bg-emerald-600" : "bg-rose-600"}`}></span>
+                          {p.inStock ? "Available" : "Unavailable"}
                         </span>
 
                         <button
                           onClick={() => handleToggleStock(p)}
                           disabled={updatingId === p.id}
-                          className="px-3.5 py-1.5 rounded-lg border border-[#DACFBB] text-xs font-semibold hover:bg-[#FAF6EE] transition-colors"
+                          className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all border ${
+                            p.inStock
+                              ? "bg-rose-50 text-rose-700 border-rose-300 hover:bg-rose-100"
+                              : "bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100"
+                          }`}
                         >
-                          {p.inStock ? "Mark Out of Stock" : "Mark Available"}
+                          {updatingId === p.id ? "Updating..." : p.inStock ? "Change to Unavailable" : "Change to Available"}
                         </button>
                       </div>
                     </div>

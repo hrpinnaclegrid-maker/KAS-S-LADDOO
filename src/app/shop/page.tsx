@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import {
   ShoppingBag,
@@ -42,6 +42,8 @@ const quickTags = [
 
 export default function ShopPage() {
   const { addToCart } = useCart();
+  const [products, setProducts] = useState<LadduProduct[]>(initialProducts);
+  const [availabilityFilter, setAvailabilityFilter] = useState<"all" | "available" | "unavailable">("all");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [selectedTag, setSelectedTag] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -49,10 +51,34 @@ export default function ShopPage() {
   const [addedId, setAddedId] = useState<string | null>(null);
   const [showFilters, setShowFilters] = useState(false);
 
+  // Fetch live products from DB so real-time availability changes reflect here
+  useEffect(() => {
+    fetch("/api/products")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && Array.isArray(data.products) && data.products.length > 0) {
+          setProducts(data.products);
+        }
+      })
+      .catch((err) => console.error("Error fetching live products:", err));
+  }, []);
+
+  const availableCount = useMemo(() => products.filter((p) => p.inStock).length, [products]);
+  const unavailableCount = useMemo(() => products.filter((p) => !p.inStock).length, [products]);
+
   const filteredProducts = useMemo(() => {
-    return initialProducts.filter((product) => {
+    return products.filter((product) => {
+      // Availability filter
+      if (availabilityFilter === "available" && !product.inStock) return false;
+      if (availabilityFilter === "unavailable" && product.inStock) return false;
+
+      // Category filter
       if (selectedCategory !== "all" && product.category !== selectedCategory) return false;
+
+      // Tag filter
       if (selectedTag !== "all" && !product.badges.includes(selectedTag)) return false;
+
+      // Search query
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
         const matchName = product.name.toLowerCase().includes(q);
@@ -62,9 +88,13 @@ export default function ShopPage() {
       }
       return true;
     });
-  }, [selectedCategory, selectedTag, searchQuery]);
+  }, [products, availabilityFilter, selectedCategory, selectedTag, searchQuery]);
 
   const handleAdd = (p: LadduProduct) => {
+    if (!p.inStock) {
+      alert(`"${p.name}" is currently unavailable. Please choose another recipe.`);
+      return;
+    }
     addToCart(p);
     setAddedId(p.id);
     setTimeout(() => setAddedId(null), 1800);
@@ -73,21 +103,35 @@ export default function ShopPage() {
   const clearFilters = () => {
     setSelectedCategory("all");
     setSelectedTag("all");
+    setAvailabilityFilter("all");
     setSearchQuery("");
   };
 
-  const hasActiveFilters = selectedCategory !== "all" || selectedTag !== "all" || searchQuery.trim();
+  const hasActiveFilters = selectedCategory !== "all" || selectedTag !== "all" || availabilityFilter !== "all" || searchQuery.trim();
 
   return (
     <div className="py-10 sm:py-16 space-y-10">
       <Container>
         {/* Page Banner */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <SectionHeader
-            label="Artisanal Kitchen Selection"
-            title="The Homemade Laddu Collection"
-            description="Carefully curated dry fruits, sprouted millets, and botanical seeds. Prepared fresh in small batches using pure A2 cow ghee and traditional wholesome recipes."
-          />
+          <div>
+            {/* 100% Pure Vegetarian Assurance Badge Above */}
+            <div className="inline-flex items-center gap-2 bg-emerald-50 border border-emerald-300 px-3 py-1 rounded-full text-xs font-bold text-emerald-800 mb-2 shadow-xs">
+              <span className="w-3 h-3 rounded-sm border border-emerald-600 flex items-center justify-center bg-white shrink-0" aria-hidden="true">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+              </span>
+              <span>100% Pure Vegetarian Assurance</span>
+              <span className="text-emerald-300">•</span>
+              <span className="text-emerald-700 font-semibold">Desi Cow Ghee • Artisanal Kitchen</span>
+            </div>
+
+            <SectionHeader
+              label="Artisanal Kitchen Selection"
+              title="The Homemade Laddu Collection"
+              description="Carefully curated dry fruits, sprouted millets, and botanical seeds. Prepared fresh in small batches using pure A2 cow ghee and traditional wholesome recipes."
+            />
+          </div>
+
           <div className="shrink-0 pb-2">
             <a
               href="/DR_KAS_SHOP_LADDUS_CATALOGUE.doc"
@@ -134,6 +178,57 @@ export default function ShopPage() {
                 </button>
               ))}
             </div>
+          </div>
+
+          {/* Availability Filter Buttons */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border-light text-xs">
+            <div className="flex items-center gap-2">
+              <span className="text-ink-muted font-bold text-[11px] uppercase tracking-wider">Availability:</span>
+              <button
+                onClick={() => setAvailabilityFilter("all")}
+                className={`px-3 py-1 rounded-lg font-semibold transition-all ${
+                  availabilityFilter === "all"
+                    ? "bg-ink-dark text-white shadow-xs"
+                    : "bg-surface-warm text-ink-muted hover:bg-border-mid"
+                }`}
+              >
+                All ({products.length})
+              </button>
+              <button
+                onClick={() => setAvailabilityFilter("available")}
+                className={`px-3 py-1 rounded-lg font-semibold flex items-center gap-1.5 transition-all ${
+                  availabilityFilter === "available"
+                    ? "bg-emerald-700 text-white shadow-xs"
+                    : "bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100"
+                }`}
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                <span>Available ({availableCount})</span>
+              </button>
+              {unavailableCount > 0 && (
+                <button
+                  onClick={() => setAvailabilityFilter("unavailable")}
+                  className={`px-3 py-1 rounded-lg font-semibold flex items-center gap-1.5 transition-all ${
+                    availabilityFilter === "unavailable"
+                      ? "bg-rose-700 text-white shadow-xs"
+                      : "bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100"
+                  }`}
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-rose-400"></span>
+                  <span>Currently Unavailable ({unavailableCount})</span>
+                </button>
+              )}
+            </div>
+
+            {hasActiveFilters && (
+              <button
+                onClick={clearFilters}
+                className="text-xs text-rose-600 hover:text-rose-800 font-semibold flex items-center gap-1"
+              >
+                <X className="w-3.5 h-3.5" />
+                <span>Reset Filters</span>
+              </button>
+            )}
           </div>
 
           {/* Category Tabs */}
@@ -188,7 +283,9 @@ export default function ShopPage() {
                       <img
                         src={p.image || `/products/${p.id}.jpg`}
                         alt={p.name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                        className={`w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out ${
+                          !p.inStock ? "grayscale-[30%] opacity-90" : ""
+                        }`}
                         onError={(e) => {
                           e.currentTarget.src = "/products/kas-dryfruit-pista-walnut.jpg";
                         }}
@@ -196,6 +293,18 @@ export default function ShopPage() {
                       <div className="absolute top-3 left-3 flex gap-1.5">
                         <span className="text-[10px] font-bold text-amber-900 bg-white/95 backdrop-blur-sm px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-sm">
                           {p.categoryLabel}
+                        </span>
+                      </div>
+                      <div className="absolute top-3 right-3">
+                        <span
+                          className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-sm flex items-center gap-1 ${
+                            p.inStock
+                              ? "bg-emerald-700/95 text-white backdrop-blur-sm"
+                              : "bg-rose-700/95 text-white backdrop-blur-sm"
+                          }`}
+                        >
+                          <span className="w-1.5 h-1.5 rounded-full bg-white"></span>
+                          {p.inStock ? "Available" : "Unavailable"}
                         </span>
                       </div>
                       {p.badges[0] && (
@@ -272,8 +381,15 @@ export default function ShopPage() {
                           <span className="text-xs text-ink-subtle">{p.weight}</span>
                           <div className="font-serif font-bold text-xl text-ink-dark">₹{p.price}</div>
                         </div>
-                        <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
-                          Fresh In Kitchen
+                        <span
+                          className={`text-[11px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1.5 ${
+                            p.inStock
+                              ? "text-emerald-800 bg-emerald-50 border border-emerald-200"
+                              : "text-rose-800 bg-rose-50 border border-rose-200"
+                          }`}
+                        >
+                          <span className={`w-1.5 h-1.5 rounded-full ${p.inStock ? "bg-emerald-500" : "bg-rose-500"}`}></span>
+                          {p.inStock ? "Fresh In Kitchen" : "Next Batch Soon"}
                         </span>
                       </div>
 
@@ -288,13 +404,18 @@ export default function ShopPage() {
 
                         <button
                           onClick={() => handleAdd(p)}
+                          disabled={!p.inStock}
                           className={`flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-bold shadow-sm transition-all ${
-                            isAdded
+                            !p.inStock
+                              ? "bg-stone-200 text-stone-500 cursor-not-allowed border border-stone-300 shadow-none"
+                              : isAdded
                               ? "bg-forest text-gold-300"
                               : "bg-gold-600 hover:bg-gold-700 text-white"
                           }`}
                         >
-                          {isAdded ? (
+                          {!p.inStock ? (
+                            <span>Unavailable</span>
+                          ) : isAdded ? (
                             <>
                               <Check className="w-3.5 h-3.5" aria-hidden="true" />
                               <span>Added!</span>

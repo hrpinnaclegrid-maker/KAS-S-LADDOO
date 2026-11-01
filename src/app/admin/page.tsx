@@ -67,6 +67,8 @@ export default function AdminPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedStatus, setSelectedStatus] = useState<string>("all");
   const [packedChecklist, setPackedChecklist] = useState<Record<string, boolean>>({});
+  const [inventoryFilter, setInventoryFilter] = useState<"all" | "available" | "unavailable">("all");
+  const [inventorySearch, setInventorySearch] = useState("");
 
   // Product Modal State (Add / Edit)
   const [isProductModalOpen, setIsProductModalOpen] = useState(false);
@@ -409,6 +411,34 @@ export default function AdminPage() {
       }
     } catch (err: any) {
       alert(err.message || "Error deleting product");
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
+  // 1-Click Stock Availability Toggle (Available / Unavailable)
+  const handleToggleProductStock = async (product: LadduProduct) => {
+    setUpdatingId(product.id);
+    const newStock = !product.inStock;
+    try {
+      const res = await fetch("/api/products", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: product.id,
+          updates: { inStock: newStock }
+        })
+      });
+      const data = await res.json();
+      if (data.success) {
+        setProducts((prev) =>
+          prev.map((p) => (p.id === product.id ? { ...p, inStock: newStock } : p))
+        );
+      } else {
+        alert(data.error || "Failed to update availability status");
+      }
+    } catch (err: any) {
+      alert(err.message || "Error updating product availability");
     } finally {
       setUpdatingId(null);
     }
@@ -1258,79 +1288,228 @@ export default function AdminPage() {
         )}
 
         {/* ------------------------------------------------------------- */}
-        {/* TAB 4: PRODUCTS & PRICING CRUD */}
+        {/* TAB 4: PRODUCTS & PRICING CRUD & AVAILABILITY */}
         {/* ------------------------------------------------------------- */}
-        {activeTab === "inventory" && (
-          <div className="space-y-6 mt-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h2 className="text-lg font-serif font-bold text-ink-dark flex items-center gap-2">
-                  <Layers className="w-5 h-5 text-forest" />
-                  Product Catalog &amp; Pricing (Live MongoDB)
-                </h2>
-                <p className="text-xs text-ink-muted">
-                  Create, update pricing, edit recipe descriptions, or remove products from the database
-                </p>
+        {activeTab === "inventory" && (() => {
+          const availableCount = products.filter((p) => p.inStock).length;
+          const unavailableCount = products.filter((p) => !p.inStock).length;
+
+          const filteredList = products.filter((p) => {
+            if (inventoryFilter === "available" && !p.inStock) return false;
+            if (inventoryFilter === "unavailable" && p.inStock) return false;
+            if (inventorySearch.trim()) {
+              const q = inventorySearch.toLowerCase();
+              const mName = p.name.toLowerCase().includes(q);
+              const mCat = (p.categoryLabel || "").toLowerCase().includes(q);
+              if (!mName && !mCat) return false;
+            }
+            return true;
+          });
+
+          return (
+            <div className="space-y-6 mt-6">
+              {/* Header & Actions */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-lg font-serif font-bold text-ink-dark flex items-center gap-2">
+                    <Layers className="w-5 h-5 text-forest" />
+                    Laddus Availability &amp; Product Catalog
+                  </h2>
+                  <p className="text-xs text-ink-muted">
+                    Instantly toggle Available / Unavailable status, update pricing, or add new laddu recipes
+                  </p>
+                </div>
+
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={() => handleOpenProductModal()}
+                  className="!bg-forest !text-white hover:!bg-forest-light shrink-0"
+                  leftIcon={<Plus className="w-4 h-4" />}
+                >
+                  Add New Laddu
+                </Button>
               </div>
 
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => handleOpenProductModal()}
-                className="!bg-forest !text-white hover:!bg-forest-light"
-                leftIcon={<Plus className="w-4 h-4" />}
-              >
-                Add New Product
-              </Button>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {products.map((p) => (
-                <Card key={p.id} variant="outlined" padding="md" className="space-y-3 bg-white hover:shadow-md transition-shadow flex flex-col justify-between">
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <Badge variant="primary" size="sm">{p.categoryLabel}</Badge>
-                      <div className="text-base font-serif font-bold text-gold-600">₹{p.price}</div>
-                    </div>
-
-                    <div>
-                      <h4 className="font-serif font-bold text-sm text-ink-dark">{p.name}</h4>
-                      {p.hindiName && <span className="text-[11px] text-ink-muted font-hindi block">{p.hindiName}</span>}
-                    </div>
-
-                    <p className="text-xs text-ink-muted line-clamp-2">{p.tagline || p.description}</p>
-
-                    <div className="flex items-center justify-between text-[11px] pt-1">
-                      <span className="text-ink-muted">{p.weight}</span>
-                      <span className={`font-bold ${p.inStock ? "text-emerald-700" : "text-rose-600"}`}>
-                        {p.inStock ? "In Stock" : "Out of Stock"}
-                      </span>
-                    </div>
+              {/* Availability KPI Summary Strip */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="bg-white p-3.5 rounded-2xl border border-border-light flex items-center justify-between shadow-xs">
+                  <div>
+                    <span className="text-[11px] font-semibold text-ink-muted block uppercase tracking-wider">Total Recipes</span>
+                    <span className="text-2xl font-serif font-bold text-ink-dark">{products.length}</span>
                   </div>
-
-                  <div className="pt-3 border-t border-border-light flex gap-2">
-                    <button
-                      onClick={() => handleOpenProductModal(p)}
-                      disabled={updatingId === p.id}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-border-mid px-3 py-2 text-xs font-semibold text-ink-dark hover:bg-[#FAF6EE] transition-colors"
-                    >
-                      <Pencil className="w-3.5 h-3.5 text-forest" />
-                      Edit &amp; Price
-                    </button>
-                    <button
-                      onClick={() => handleDeleteProduct(p)}
-                      disabled={updatingId === p.id}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50 transition-colors"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                      Delete
-                    </button>
+                  <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center font-bold text-base">
+                    📦
                   </div>
-                </Card>
-              ))}
+                </div>
+
+                <div className="bg-white p-3.5 rounded-2xl border border-emerald-200 bg-emerald-50/30 flex items-center justify-between shadow-xs">
+                  <div>
+                    <span className="text-[11px] font-semibold text-emerald-800 block uppercase tracking-wider">Available in Kitchen</span>
+                    <span className="text-2xl font-serif font-bold text-emerald-700">{availableCount}</span>
+                  </div>
+                  <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-base">
+                    ✓
+                  </div>
+                </div>
+
+                <div className="bg-white p-3.5 rounded-2xl border border-rose-200 bg-rose-50/30 flex items-center justify-between shadow-xs">
+                  <div>
+                    <span className="text-[11px] font-semibold text-rose-800 block uppercase tracking-wider">Currently Unavailable</span>
+                    <span className="text-2xl font-serif font-bold text-rose-700">{unavailableCount}</span>
+                  </div>
+                  <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-800 flex items-center justify-center font-bold text-base">
+                    ✕
+                  </div>
+                </div>
+              </div>
+
+              {/* Filter & Search Bar */}
+              <div className="bg-white p-3.5 rounded-2xl border border-border-light flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 shadow-xs">
+                {/* Filter buttons */}
+                <div className="flex items-center gap-1.5 overflow-x-auto">
+                  <button
+                    onClick={() => setInventoryFilter("all")}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                      inventoryFilter === "all"
+                        ? "bg-ink-dark text-white"
+                        : "bg-surface-warm text-ink-muted hover:bg-border-mid"
+                    }`}
+                  >
+                    All ({products.length})
+                  </button>
+                  <button
+                    onClick={() => setInventoryFilter("available")}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
+                      inventoryFilter === "available"
+                        ? "bg-emerald-700 text-white"
+                        : "bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100"
+                    }`}
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    <span>Available Only ({availableCount})</span>
+                  </button>
+                  <button
+                    onClick={() => setInventoryFilter("unavailable")}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
+                      inventoryFilter === "unavailable"
+                        ? "bg-rose-700 text-white"
+                        : "bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100"
+                    }`}
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                    <span>Unavailable Only ({unavailableCount})</span>
+                  </button>
+                </div>
+
+                {/* Search */}
+                <div className="relative sm:w-64">
+                  <Search className="w-3.5 h-3.5 text-ink-subtle absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    placeholder="Search laddu by name..."
+                    value={inventorySearch}
+                    onChange={(e) => setInventorySearch(e.target.value)}
+                    className="w-full pl-8 pr-3 py-1.5 text-xs bg-surface-warm border border-border-mid rounded-xl focus:outline-none focus:ring-2 focus:ring-gold-500/30 text-ink-dark"
+                  />
+                </div>
+              </div>
+
+              {/* Products Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {filteredList.map((p) => (
+                  <Card
+                    key={p.id}
+                    variant="outlined"
+                    padding="md"
+                    className={`space-y-3 bg-white transition-all flex flex-col justify-between border-2 ${
+                      p.inStock
+                        ? "border-border-light hover:border-emerald-300"
+                        : "border-rose-200/80 bg-rose-50/20 hover:border-rose-300"
+                    }`}
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <Badge variant="primary" size="sm">{p.categoryLabel}</Badge>
+                        <div className="text-base font-serif font-bold text-gold-600">₹{p.price}</div>
+                      </div>
+
+                      <div>
+                        <h4 className="font-serif font-bold text-sm text-ink-dark">{p.name}</h4>
+                        {p.hindiName && <span className="text-[11px] text-ink-muted font-hindi block">{p.hindiName}</span>}
+                      </div>
+
+                      <p className="text-xs text-ink-muted line-clamp-2">{p.tagline || p.description}</p>
+
+                      <div className="flex items-center justify-between text-[11px] pt-1">
+                        <span className="text-ink-muted">{p.weight}</span>
+                        <span
+                          className={`font-bold px-2.5 py-0.5 rounded-full text-xs flex items-center gap-1.5 ${
+                            p.inStock
+                              ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
+                              : "bg-rose-100 text-rose-800 border border-rose-300"
+                          }`}
+                        >
+                          <span className={`w-2 h-2 rounded-full ${p.inStock ? "bg-emerald-600 animate-pulse" : "bg-rose-600"}`}></span>
+                          {p.inStock ? "Available (In Stock)" : "Unavailable (Out of Stock)"}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Actions: 1-Click Availability Toggle + Edit + Delete */}
+                    <div className="pt-3 border-t border-border-light space-y-2">
+                      {/* One-Click Availability Switch */}
+                      <button
+                        type="button"
+                        onClick={() => handleToggleProductStock(p)}
+                        disabled={updatingId === p.id}
+                        className={`w-full py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 border shadow-xs cursor-pointer ${
+                          p.inStock
+                            ? "bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100 active:scale-[0.98]"
+                            : "bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100 active:scale-[0.98]"
+                        }`}
+                        title={p.inStock ? "Click to change to Unavailable" : "Click to change to Available"}
+                      >
+                        {updatingId === p.id ? (
+                          <span className="text-xs animate-pulse">Updating availability...</span>
+                        ) : p.inStock ? (
+                          <>
+                            <span className="w-2 h-2 rounded-full bg-rose-500"></span>
+                            <span>Change to Unavailable (Out of Stock)</span>
+                          </>
+                        ) : (
+                          <>
+                            <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                            <span>Change to Available (In Stock)</span>
+                          </>
+                        )}
+                      </button>
+
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => handleOpenProductModal(p)}
+                          disabled={updatingId === p.id}
+                          className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-border-mid px-3 py-2 text-xs font-semibold text-ink-dark hover:bg-[#FAF6EE] transition-colors"
+                        >
+                          <Pencil className="w-3.5 h-3.5 text-forest" />
+                          Edit &amp; Price
+                        </button>
+                        <button
+                          onClick={() => handleDeleteProduct(p)}
+                          disabled={updatingId === p.id}
+                          className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50 transition-colors"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+                  </Card>
+                ))}
+              </div>
             </div>
-          </div>
-        )}
+          );
+        })()}
 
         {/* ------------------------------------------------------------- */}
         {/* TAB 5: USER ACCESS & PASSWORDS (DATABASE MANAGEMENT) */}
@@ -1533,17 +1712,55 @@ export default function AdminPage() {
                   />
                 </div>
 
-                <div className="flex items-center gap-6 pt-2">
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={productForm.inStock}
-                      onChange={(e) => setProductForm({ ...productForm, inStock: e.target.checked })}
-                      className="rounded border-border-mid text-forest focus:ring-forest"
-                    />
-                    <span className="font-bold text-ink-dark">In Kitchen Stock</span>
+                {/* Laddu Availability Status Radios */}
+                <div className="space-y-1.5 pt-2">
+                  <label className="font-bold text-ink-dark block text-xs uppercase tracking-wider">
+                    Laddu Availability Status
                   </label>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setProductForm({ ...productForm, inStock: true })}
+                      className={`p-3 rounded-xl border-2 flex items-center gap-2.5 transition-all text-left ${
+                        productForm.inStock
+                          ? "border-emerald-600 bg-emerald-50/80 text-emerald-950 font-bold"
+                          : "border-border-mid bg-white text-ink-muted hover:bg-surface-warm"
+                      }`}
+                    >
+                      <span className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                        productForm.inStock ? "border-emerald-600 bg-emerald-600" : "border-gray-400"
+                      }`}>
+                        {productForm.inStock && <span className="w-1.5 h-1.5 rounded-full bg-white"></span>}
+                      </span>
+                      <div>
+                        <div className="text-xs font-bold text-emerald-800">✓ Available (In Stock)</div>
+                        <div className="text-[10px] text-ink-subtle">Ready to order in kitchen</div>
+                      </div>
+                    </button>
 
+                    <button
+                      type="button"
+                      onClick={() => setProductForm({ ...productForm, inStock: false })}
+                      className={`p-3 rounded-xl border-2 flex items-center gap-2.5 transition-all text-left ${
+                        !productForm.inStock
+                          ? "border-rose-600 bg-rose-50/80 text-rose-950 font-bold"
+                          : "border-border-mid bg-white text-ink-muted hover:bg-surface-warm"
+                      }`}
+                    >
+                      <span className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                        !productForm.inStock ? "border-rose-600 bg-rose-600" : "border-gray-400"
+                      }`}>
+                        {!productForm.inStock && <span className="w-1.5 h-1.5 rounded-full bg-white"></span>}
+                      </span>
+                      <div>
+                        <div className="text-xs font-bold text-rose-800">✕ Unavailable (Out of Stock)</div>
+                        <div className="text-[10px] text-ink-subtle">Temporarily out of stock</div>
+                      </div>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="pt-1">
                   <label className="flex items-center gap-2 cursor-pointer">
                     <input
                       type="checkbox"
@@ -1551,7 +1768,7 @@ export default function AdminPage() {
                       onChange={(e) => setProductForm({ ...productForm, featured: e.target.checked })}
                       className="rounded border-border-mid text-gold-600 focus:ring-gold-600"
                     />
-                    <span className="font-bold text-ink-dark">Featured on Homepage</span>
+                    <span className="font-bold text-ink-dark text-xs">Featured on Homepage Showcase</span>
                   </label>
                 </div>
 

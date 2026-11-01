@@ -202,18 +202,18 @@ export default function FounderPage() {
 
               <div className="text-sm text-[#4A3E31] leading-relaxed space-y-3">
                 <p>
-                  Dr. Khan Afroz Shams is a multidisciplinary professional with over 15 years of professional 
-                  experience across hospitality, aviation, organizational psychology, career guidance, 
-                  human resource management, and nutritional counselling. Her work and studies reflect a continuing 
+                  Dr. Khan Afroz Shams is a multidisciplinary professional with over 15 years of professional
+                  experience across hospitality, aviation, organizational psychology, career guidance,
+                  human resource management, and nutritional counselling. Her work and studies reflect a continuing
                   interest in human growth, behaviour, development, and well-being.
                 </p>
                 <p>
-                  With a background in organizational psychology and nutritional counselling, Dr. Khan Afroz Shams takes 
-                  an integrated view of well-being—recognizing that physical nourishment, daily habits, emotional 
+                  With a background in organizational psychology and nutritional counselling, Dr. Khan Afroz Shams takes
+                  an integrated view of well-being—recognizing that physical nourishment, daily habits, emotional
                   awareness, and supportive environments all contribute to how people care for themselves.
                 </p>
                 <p>
-                  Through Dr. KAS’S, she hopes to bring this perspective into a practical, food-focused brand that makes 
+                  Through Dr. KAS’S, she hopes to bring this perspective into a practical, food-focused brand that makes
                   mindful nourishment enjoyable.
                 </p>
                 <div className="bg-amber-50/90 border-l-4 border-[#B45309] p-4 sm:p-5 rounded-r-2xl shadow-xs">
@@ -271,22 +271,55 @@ export default function FounderPage() {
           </div>
 
           {/* Personal Statement Card — Clean Luxury Brand Promise Style */}
-          <div className="bg-[#1C3D2B] rounded-2xl p-6 sm:p-10 border border-[#2E5E44] space-y-4 shadow-md">
-            <div className="flex items-center gap-2 text-amber-300 text-xs font-bold uppercase tracking-widest">
-              <Quote className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
-              <span>A Personal Expression of Care</span>
+
+          <div className="relative overflow-hidden bg-[#173D2B] rounded-2xl sm:rounded-3xl p-6 sm:p-10 lg:p-12 border border-[#C9A646]/30 shadow-[0_12px_35px_rgba(20,45,30,0.12)] space-y-6">
+
+            {/* Decorative Accent */}
+            <div className="absolute top-0 left-0 w-24 h-[2px] bg-gradient-to-r from-[#EAC66B] to-transparent" />
+
+            {/* Heading */}
+            <div className="flex items-center gap-3">
+              <Quote
+                className="w-5 h-5 shrink-0"
+                style={{ color: "#F5D477" }}
+                aria-hidden="true"
+              />
+              <span
+                className="text-xs font-bold uppercase tracking-[0.2em]"
+                style={{ color: "#F5D477" }}
+              >
+                A Personal Expression of Care
+              </span>
             </div>
 
-            <p className="font-serif italic text-lg sm:text-2xl leading-relaxed text-white max-w-4xl">
+            {/* Quote */}
+            <p
+              className="font-serif italic text-lg sm:text-2xl lg:text-[28px] leading-[1.65] tracking-normal max-w-5xl"
+              style={{ color: "#F5D477" }}
+            >
               "Dr. KAS'S is my personal expression of that belief: a heartfelt effort to bring tradition, taste, and mindful nourishment together, one homemade laddu at a time. My hope is to inspire families to make small, loving choices that support well-being across generations."
             </p>
 
-            <div className="pt-2 border-t border-[#2E5E44] flex flex-wrap items-center gap-2 text-xs sm:text-sm">
-              <span className="font-bold text-amber-300">— Dr. Khan Afroz Shams</span>
-              <span className="text-white/40">•</span>
-              <span className="text-[#C9D9CF]">Founder &amp; Nutritional Counsellor</span>
+            {/* Author Details */}
+            <div className="pt-5 border-t border-[#C9A646]/25 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs sm:text-sm">
+
+              <span
+                className="font-semibold tracking-wide"
+                style={{ color: "#F5D477" }}
+              >
+                — Dr. Khan Afroz Shams
+              </span>
+
+              <span className="hidden sm:block w-1 h-1 rounded-full bg-[#C9A646]/70" />
+
+              <span className="text-[#D5DFD5] tracking-wide">
+                Founder &amp; Nutritional Counsellor
+              </span>
+
             </div>
+
           </div>
+
         </div>
 
         {/* Our Purpose and Objectives */}
@@ -385,15 +418,37 @@ export default function FounderPage() {
               ))}
             </div>
 
-            <div className="bg-[#1C3D2B] rounded-2xl p-6 border border-[#2E5E44] space-y-3 shadow-sm">
-              <div className="flex items-center gap-2 text-amber-300 text-xs font-bold uppercase tracking-widest">
-                <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" aria-hidden="true" />
-                <span>The Service Standard</span>
+
+            <div className="relative overflow-hidden bg-[#173D2B] rounded-2xl p-6 sm:p-7 border border-[#C9A646]/30 shadow-[0_8px_24px_rgba(20,45,30,0.10)] space-y-4">
+
+              {/* Decorative Accent */}
+              <div className="absolute top-0 left-0 w-20 h-[2px] bg-gradient-to-r from-[#EAC66B] to-transparent" />
+
+              {/* Heading */}
+              <div className="flex items-center gap-2">
+                <Sparkles
+                  className="w-4 h-4 shrink-0"
+                  style={{ color: "#F5D477" }}
+                  aria-hidden="true"
+                />
+                <span
+                  className="text-xs font-bold uppercase tracking-[0.16em]"
+                  style={{ color: "#F5D477" }}
+                >
+                  The Service Standard
+                </span>
               </div>
-              <p className="font-serif italic text-sm sm:text-base leading-relaxed text-[#E5EFE8]">
+
+              {/* Quote */}
+              <p
+                className="font-serif italic text-sm sm:text-base leading-[1.8] tracking-wide"
+                style={{ color: "#F5D477" }}
+              >
                 "These demanding experiences instilled the discipline of zero compromise — from laboratory-grade kitchen hygiene to ingredient transparency and genuine warmth."
               </p>
+
             </div>
+
           </div>
         </div>
       </div>

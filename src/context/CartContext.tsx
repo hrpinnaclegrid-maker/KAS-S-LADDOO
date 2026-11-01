@@ -43,6 +43,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   };
 
   const addToCart = (product: LadduProduct, quantity: number = 1) => {
+    if (product.inStock === false) {
+      alert(`"${product.name}" is currently unavailable. Please choose another delicious laddu or check back soon!`);
+      return;
+    }
     const existingIndex = cart.findIndex((i) => i.product.id === product.id);
     let newCart: CartItem[];
 

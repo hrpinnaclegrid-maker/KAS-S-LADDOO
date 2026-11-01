@@ -26,8 +26,14 @@ export default function Navbar({
     <header className="sticky top-0 z-40 bg-[#FCFAF6]/95 backdrop-blur-md border-b border-[#E8DEC8] transition-all">
       {/* Top Banner Notice */}
       <div className="bg-[#1C3D2B] text-[#FAF5EB] text-xs py-1.5 px-4 text-center font-medium tracking-wide flex items-center justify-center space-x-2">
-        <Sparkles className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
-        <span>100% Homemade • Handmade • No Artificial Sweetener • Mindful Nutrition by Dr. Khan Afroz Shams</span>
+        <span className="inline-flex items-center gap-1.5 bg-emerald-950/80 border border-emerald-400/50 text-emerald-200 px-2 py-0.5 rounded-full font-bold text-[10px] tracking-wide shrink-0">
+          <span className="w-2.5 h-2.5 rounded-sm border border-emerald-400 flex items-center justify-center bg-white shrink-0">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+          </span>
+          100% VEGETARIAN
+        </span>
+        <Sparkles className="w-3.5 h-3.5 text-amber-400 animate-pulse hidden xs:inline" />
+        <span>100% Homemade • Handmade • Desi Cow Ghee • No Artificial Sweetener • Mindful Nutrition by Dr. Khan Afroz Shams</span>
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

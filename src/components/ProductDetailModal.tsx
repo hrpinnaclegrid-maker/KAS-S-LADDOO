@@ -24,7 +24,25 @@ export default function ProductDetailModal({
         {/* Top Header */}
         <div className="bg-cream-warm p-6 border-b border-border-light flex items-start justify-between">
           <div className="space-y-1 pr-6">
-            <Badge variant="primary" size="sm">{product.categoryLabel}</Badge>
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant="primary" size="sm">{product.categoryLabel}</Badge>
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-300 px-2 py-0.5 rounded-full">
+                <span className="w-2 h-2 rounded-sm border border-emerald-600 flex items-center justify-center bg-white shrink-0">
+                  <span className="w-1 h-1 rounded-full bg-emerald-600"></span>
+                </span>
+                100% Vegetarian
+              </span>
+              <span
+                className={`inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                  product.inStock
+                    ? "bg-emerald-100 text-emerald-800 border border-emerald-200"
+                    : "bg-rose-100 text-rose-800 border border-rose-200"
+                }`}
+              >
+                <span className={`w-1.5 h-1.5 rounded-full ${product.inStock ? "bg-emerald-600" : "bg-rose-600"}`}></span>
+                {product.inStock ? "Available in Kitchen" : "Currently Unavailable"}
+              </span>
+            </div>
             <h3 className="font-serif font-bold text-2xl text-ink-dark pt-1">{product.name}</h3>
             {product.hindiName && <p className="text-xs text-ink-subtle font-serif">{product.hindiName}</p>}
             <p className="text-xs font-semibold text-forest-700">{product.tagline}</p>
@@ -165,21 +183,31 @@ export default function ProductDetailModal({
               <div className="text-2xl font-serif font-bold text-ink-dark">₹{product.price}</div>
             </div>
 
-            <button
-              onClick={() => {
-                onAddToCart(product);
-                onClose();
-              }}
-              className="w-full sm:flex-1 py-3.5 px-6 rounded-2xl font-bold text-sm tracking-wide text-white transition-all duration-200 flex items-center justify-center gap-2 shadow-md hover:shadow-lg active:translate-y-0 hover:-translate-y-0.5 cursor-pointer"
-              style={{
-                background: "linear-gradient(135deg, #B45309 0%, #C28833 50%, #8A3B05 100%)",
-                color: "#FFFFFF",
-                boxShadow: "0 4px 14px rgba(180, 83, 9, 0.35)",
-              }}
-            >
-              <ShoppingBag className="w-4 h-4 text-white" />
-              <span style={{ color: "#FFFFFF" }}>Add to Bag &mdash; ₹{product.price}</span>
-            </button>
+            {product.inStock ? (
+              <button
+                onClick={() => {
+                  onAddToCart(product);
+                  onClose();
+                }}
+                className="w-full sm:flex-1 py-3.5 px-6 rounded-2xl font-bold text-sm tracking-wide text-white transition-all duration-200 flex items-center justify-center gap-2 shadow-md hover:shadow-lg active:translate-y-0 hover:-translate-y-0.5 cursor-pointer"
+                style={{
+                  background: "linear-gradient(135deg, #B45309 0%, #C28833 50%, #8A3B05 100%)",
+                  color: "#FFFFFF",
+                  boxShadow: "0 4px 14px rgba(180, 83, 9, 0.35)",
+                }}
+              >
+                <ShoppingBag className="w-4 h-4 text-white" />
+                <span style={{ color: "#FFFFFF" }}>Add to Bag &mdash; ₹{product.price}</span>
+              </button>
+            ) : (
+              <button
+                disabled
+                className="w-full sm:flex-1 py-3.5 px-6 rounded-2xl font-bold text-sm tracking-wide text-stone-500 bg-stone-200 border border-stone-300 transition-all flex items-center justify-center gap-2 cursor-not-allowed shadow-none"
+              >
+                <span className="w-2 h-2 rounded-full bg-rose-500"></span>
+                <span>Currently Unavailable (Out of Stock)</span>
+              </button>
+            )}
           </div>
         </div>
       </div>

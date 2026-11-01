@@ -53,6 +53,18 @@ export default function HomePage() {
   const [heroAdded, setHeroAdded] = useState(false);
   const [addedIds, setAddedIds] = useState<Record<string, boolean>>({});
   const [liveAlertIndex, setLiveAlertIndex] = useState(0);
+  const [productsList, setProductsList] = useState(initialProducts);
+
+  useEffect(() => {
+    fetch("/api/products")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && Array.isArray(data.products) && data.products.length > 0) {
+          setProductsList(data.products);
+        }
+      })
+      .catch((err) => console.error("Error fetching homepage products:", err));
+  }, []);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -73,7 +85,11 @@ export default function HomePage() {
   };
 
   const handleHeroAdd = () => {
-    const heroProduct = initialProducts[0];
+    const heroProduct = productsList[0] || initialProducts[0];
+    if (!heroProduct.inStock) {
+      alert(`"${heroProduct.name}" is currently unavailable.`);
+      return;
+    }
     addToCart(heroProduct, heroQuantity);
     triggerConfetti();
     setHeroAdded(true);
@@ -81,6 +97,10 @@ export default function HomePage() {
   };
 
   const handleProductAdd = (p: typeof initialProducts[0]) => {
+    if (!p.inStock) {
+      alert(`"${p.name}" is currently unavailable.`);
+      return;
+    }
     addToCart(p);
     triggerConfetti();
     setAddedIds((prev) => ({ ...prev, [p.id]: true }));
@@ -89,11 +109,11 @@ export default function HomePage() {
     }, 1800);
   };
 
-  const matchedCravingProduct = initialProducts.find(
+  const matchedCravingProduct = productsList.find(
     (p) => p.id === cravings.find((c) => c.id === selectedCraving)?.productId
-  ) || initialProducts[0];
+  ) || productsList[0] || initialProducts[0];
 
-  const displayProducts = initialProducts.filter((p) => {
+  const displayProducts = productsList.filter((p) => {
     if (activeCategory === "all") return true;
     if (activeCategory === "zero-sugar")
       return (
@@ -132,9 +152,17 @@ export default function HomePage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             {/* Left: Content */}
             <div className="lg:col-span-7 space-y-5 text-center lg:text-left">
-              <div className="inline-flex items-center gap-2 bg-amber-50 border border-gold-200 px-3.5 py-1 rounded-full text-xs font-bold text-amber-900">
-                <Sparkles className="w-3.5 h-3.5 text-amber-600 animate-spin" style={{ animationDuration: "6s" }} aria-hidden="true" />
-                <span>100% Homemade • Handmade • Desi Cow Ghee • No Artificial Sweetener</span>
+              <div className="inline-flex items-center gap-2 bg-emerald-50/90 border border-emerald-300 px-3.5 py-1.5 rounded-full text-xs font-bold text-emerald-900 shadow-xs">
+                <span className="w-3 h-3 rounded-sm border border-emerald-600 flex items-center justify-center bg-white shrink-0" aria-hidden="true">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                </span>
+                <span className="text-emerald-800">100% Vegetarian</span>
+                <span className="text-emerald-400">•</span>
+                <span>100% Homemade</span>
+                <span className="text-emerald-400">•</span>
+                <span>Desi Cow Ghee</span>
+                <span className="text-emerald-400">•</span>
+                <span>No Artificial Sweeteners</span>
               </div>
 
               <div className="space-y-2">
@@ -359,8 +387,15 @@ export default function HomePage() {
                 <span className="text-[10px] font-bold uppercase tracking-wider text-amber-900 bg-amber-50 px-2 py-0.5 rounded-full">
                   {matchedCravingProduct.categoryLabel}
                 </span>
-                <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
-                  Fresh Batch
+                <span
+                  className={`text-xs font-bold px-2.5 py-0.5 rounded flex items-center gap-1.5 ${
+                    matchedCravingProduct.inStock
+                      ? "text-emerald-700 bg-emerald-50 border border-emerald-200"
+                      : "text-rose-700 bg-rose-50 border border-rose-200"
+                  }`}
+                >
+                  <span className={`w-1.5 h-1.5 rounded-full ${matchedCravingProduct.inStock ? "bg-emerald-500" : "bg-rose-500"}`}></span>
+                  {matchedCravingProduct.inStock ? "Fresh Batch Available" : "Currently Unavailable"}
                 </span>
               </div>
               <h3 className="font-serif font-bold text-xl sm:text-2xl text-ink-dark">
@@ -387,20 +422,25 @@ export default function HomePage() {
 
             <button
               onClick={() => handleProductAdd(matchedCravingProduct)}
+              disabled={!matchedCravingProduct.inStock}
               className={`px-6 py-3.5 rounded-xl font-bold text-xs sm:text-sm transition-all shadow-md flex items-center gap-2 ${
-                addedIds[matchedCravingProduct.id]
+                !matchedCravingProduct.inStock
+                  ? "bg-stone-200 text-stone-500 cursor-not-allowed shadow-none border border-stone-300"
+                  : addedIds[matchedCravingProduct.id]
                   ? "bg-forest text-gold-300"
                   : "bg-gold-600 hover:bg-gold-700 text-white"
               }`}
             >
-              {addedIds[matchedCravingProduct.id] ? (
+              {!matchedCravingProduct.inStock ? (
+                <span>Unavailable</span>
+              ) : addedIds[matchedCravingProduct.id] ? (
                 <>
-                  <Check className="w-4 h-4" aria-hidden="true" />
+                  <Check className="w-4 h-4 text-emerald-300" />
                   <span>Added to Bag!</span>
                 </>
               ) : (
                 <>
-                  <ShoppingBag className="w-4 h-4" aria-hidden="true" />
+                  <ShoppingBag className="w-4 h-4" />
                   <span>Add to Bag</span>
                 </>
               )}
@@ -528,6 +568,16 @@ export default function HomePage() {
                   <div>
                     <span className="text-xs text-ink-subtle block">{p.weight}</span>
                     <span className="font-serif font-bold text-xl text-ink-dark">₹{p.price}</span>
+                    <span
+                      className={`text-[10px] font-bold px-1.5 py-0.2 rounded inline-flex items-center gap-1 mt-0.5 ${
+                        p.inStock
+                          ? "text-emerald-700 bg-emerald-50"
+                          : "text-rose-700 bg-rose-50"
+                      }`}
+                    >
+                      <span className={`w-1.5 h-1.5 rounded-full ${p.inStock ? "bg-emerald-500" : "bg-rose-500"}`}></span>
+                      {p.inStock ? "Available" : "Unavailable"}
+                    </span>
                   </div>
 
                   <div className="flex items-center gap-2">
@@ -540,13 +590,18 @@ export default function HomePage() {
 
                     <button
                       onClick={() => handleProductAdd(p)}
+                      disabled={!p.inStock}
                       className={`cta-primary px-4 py-2 text-xs ${
-                        isAdded
+                        !p.inStock
+                          ? "bg-stone-200 text-stone-500 cursor-not-allowed border border-stone-300 shadow-none hover:bg-stone-200"
+                          : isAdded
                           ? "bg-forest text-gold-300"
                           : "bg-gold-600 hover:bg-gold-700 text-white"
                       }`}
                     >
-                      {isAdded ? (
+                      {!p.inStock ? (
+                        <span>Unavailable</span>
+                      ) : isAdded ? (
                         <>
                           <Check className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Added</span>
