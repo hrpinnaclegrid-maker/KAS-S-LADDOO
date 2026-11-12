@@ -23,6 +23,7 @@ import { initialProducts } from "@/data/initialData";
 import { LadduProduct } from "@/types";
 import { useCart } from "@/context/CartContext";
 import { Container, Section, Badge, Button, Card, CardContent } from "@/components/ui";
+import ProductCard from "@/components/ProductCard";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 
 function ProductDetailContent() {
@@ -384,32 +385,7 @@ function ProductDetailContent() {
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
               {relatedProducts.map((rel) => (
-                <Card key={rel.id} variant="interactive" padding="md" className="space-y-3 flex flex-col justify-between">
-                  <div className="space-y-3">
-                    <div className="aspect-[4/3] w-full rounded-xl overflow-hidden bg-surface-warm relative border border-border-light">
-                      <img
-                        src={rel.image || `/products/${rel.id}.jpg`}
-                        alt={rel.name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                      <Badge variant="primary" size="sm" className="absolute top-2 left-2">
-                        {rel.categoryLabel}
-                      </Badge>
-                    </div>
-                    <h4 className="font-serif font-bold text-base text-ink-dark group-hover:text-gold-600 transition-colors">{rel.name}</h4>
-                    <p className="text-xs text-ink-light line-clamp-2">{rel.description}</p>
-                  </div>
-                  <div className="flex items-center justify-between pt-3 border-t border-border-light">
-                    <span className="font-serif font-bold text-base text-gold-600">₹{rel.price}</span>
-                    <Link
-                      href={`/shop/${rel.id}`}
-                      className="text-xs font-bold text-forest-700 hover:text-gold-600 flex items-center gap-1"
-                    >
-                      View Details
-                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                    </Link>
-                  </div>
-                </Card>
+                <ProductCard key={rel.id} product={rel} />
               ))}
             </div>
           </div>

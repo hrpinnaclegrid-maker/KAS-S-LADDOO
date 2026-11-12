@@ -7,7 +7,7 @@ export async function GET(request: Request) {
     const cookieStore = await cookies();
     const token = cookieStore.get("kas_session")?.value;
 
-    let authHeader = request.headers.get("authorization");
+    const authHeader = request.headers.get("authorization");
     let headerToken: string | undefined;
     if (authHeader && authHeader.startsWith("Bearer ")) {
       headerToken = authHeader.substring(7);

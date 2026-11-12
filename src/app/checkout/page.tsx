@@ -21,6 +21,7 @@ import {
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import { useCart } from "@/context/CartContext";
 import { CustomerOrder } from "@/types";
+import confetti from "canvas-confetti";
 import { Container, Section, Button, Input, Textarea, Card, CardContent, Badge } from "@/components/ui";
 
 export default function CheckoutPage() {
@@ -94,6 +95,16 @@ export default function CheckoutPage() {
 
       setPlacedOrder(data.order);
       clearCart();
+      try {
+        confetti({
+          particleCount: 50,
+          spread: 70,
+          origin: { y: 0.6 },
+          colors: ["#D4AF37", "#10B981", "#C28833", "#F59E0B"],
+        });
+      } catch {
+        // ignore
+      }
     } catch (err: any) {
       setError(err.message || "An unexpected error occurred. Please try again.");
     } finally {

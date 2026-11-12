@@ -5,7 +5,7 @@ import { updateUserPassword, verifySessionToken } from "@/lib/auth";
 async function checkAdminAuth(request: Request) {
   const cookieStore = await cookies();
   const token = cookieStore.get("kas_session")?.value;
-  let authHeader = request.headers.get("authorization");
+  const authHeader = request.headers.get("authorization");
   const sessionToken = token || (authHeader?.startsWith("Bearer ") ? authHeader.substring(7) : null);
 
   if (!sessionToken) return null;

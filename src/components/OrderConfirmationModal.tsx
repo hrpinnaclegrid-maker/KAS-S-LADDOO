@@ -16,9 +16,9 @@ export default function OrderConfirmationModal({
   onClose,
   onTrackOrder
 }: OrderConfirmationModalProps) {
-  if (!order) return null;
-
   const [copied, setCopied] = React.useState(false);
+
+  if (!order) return null;
 
   const handleCopyId = () => {
     navigator.clipboard.writeText(order.id);

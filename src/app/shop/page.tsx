@@ -20,6 +20,7 @@ import { initialProducts } from "@/data/initialData";
 import { LadduProduct, ProductCategory } from "@/types";
 import { useCart } from "@/context/CartContext";
 import ProductDetailModal from "@/components/ProductDetailModal";
+import ProductCard from "@/components/ProductCard";
 import { Container, Section, SectionHeader, Badge, Button } from "@/components/ui";
 
 const categories = [
@@ -270,168 +271,13 @@ export default function ShopPage() {
         ) : (
           <>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-              {filteredProducts.map((p) => {
-                const isAdded = addedId === p.id;
-
-                return (
-                  <article
-                    key={p.id}
-                    className="bg-white rounded-2xl border border-border-light overflow-hidden flex flex-col justify-between hover:shadow-xl transition-all group hover:border-gold-300/50 animate-fade-in-up"
-                  >
-                    {/* Product Card Image */}
-                    <Link href={`/shop/${p.id}`} className="block relative aspect-[16/10] overflow-hidden bg-surface-warm -m-5 mb-5">
-                      <img
-                        src={p.image || `/products/${p.id}.jpg`}
-                        alt={p.name}
-                        className={`w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out ${
-                          !p.inStock ? "grayscale-[30%] opacity-90" : ""
-                        }`}
-                        onError={(e) => {
-                          e.currentTarget.src = "/products/kas-dryfruit-pista-walnut.jpg";
-                        }}
-                      />
-                      <div className="absolute top-3 left-3 flex gap-1.5">
-                        <span className="text-[10px] font-bold text-amber-900 bg-white/95 backdrop-blur-sm px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-sm">
-                          {p.categoryLabel}
-                        </span>
-                      </div>
-                      <div className="absolute top-3 right-3">
-                        <span
-                          className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-sm flex items-center gap-1 ${
-                            p.inStock
-                              ? "bg-emerald-700/95 text-white backdrop-blur-sm"
-                              : "bg-rose-700/95 text-white backdrop-blur-sm"
-                          }`}
-                        >
-                          <span className="w-1.5 h-1.5 rounded-full bg-white"></span>
-                          {p.inStock ? "Available" : "Unavailable"}
-                        </span>
-                      </div>
-                      {p.badges[0] && (
-                        <span className="absolute bottom-3 left-3 text-[10px] font-semibold bg-ink-dark/85 backdrop-blur-sm text-gold-200 px-2.5 py-0.5 rounded-full shadow-sm">
-                          {p.badges[0]}
-                        </span>
-                      )}
-                    </Link>
-
-                    <div className="p-6 space-y-4">
-                      {/* Chakra theme & quick tag */}
-                      <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-medium text-ink-subtle">{p.weight}</span>
-                        {p.chakraTheme && (
-                          <span
-                            className="text-[10px] font-semibold px-2 py-0.5 rounded-full border"
-                            style={{
-                              borderColor: p.chakraTheme.accentColor,
-                              color: p.chakraTheme.accentColor,
-                              backgroundColor: `${p.chakraTheme.accentColor}12`,
-                            }}
-                          >
-                            {p.chakraTheme.chakraName.split(" ")[0]}
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Titles */}
-                      <div>
-                        <Link href={`/shop/${p.id}`} className="block">
-                          <h3 className="font-serif font-bold text-xl text-ink-dark group-hover:text-gold-600 transition-colors line-clamp-1">
-                            {p.name}
-                          </h3>
-                        </Link>
-                        <p className="text-xs text-forest-700 font-medium mt-1">{p.tagline}</p>
-                      </div>
-
-                      <p className="text-xs text-ink-light leading-relaxed line-clamp-3">
-                        {p.description}
-                      </p>
-
-                      {/* Badges */}
-                      <div className="flex flex-wrap gap-1.5 pt-1">
-                        {p.badges.map((b, idx) => (
-                          <Badge key={idx} variant="neutral" size="sm">
-                            {b}
-                          </Badge>
-                        ))}
-                      </div>
-
-                      {/* Macro snapshot */}
-                      <div className="bg-surface-warm rounded-xl p-2.5 grid grid-cols-3 gap-1 text-center border border-border-light">
-                        <div>
-                          <span className="text-[9px] text-ink-subtle uppercase block font-semibold">Calories</span>
-                          <span className="text-xs font-bold text-ink-dark">~{p.nutrition.caloriesApprox} kcal</span>
-                        </div>
-                        <div>
-                          <span className="text-[9px] text-ink-subtle uppercase block font-semibold">Protein</span>
-                          <span className="text-xs font-bold text-ink-dark">{p.nutrition.proteinG}g</span>
-                        </div>
-                        <div>
-                          <span className="text-[9px] text-ink-subtle uppercase block font-semibold">Sweetener</span>
-                          <span className="text-[10px] font-bold text-forest-700 truncate block">
-                            {p.nutrition.sweetenerType.includes("Zero") ? "Zero Sugar" : "Gur / Fig"}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Bottom Row */}
-                    <div className="p-6 pt-0 space-y-3">
-                      <div className="flex items-baseline justify-between border-t border-border-light pt-3">
-                        <div>
-                          <span className="text-xs text-ink-subtle">{p.weight}</span>
-                          <div className="font-serif font-bold text-xl text-ink-dark">₹{p.price}</div>
-                        </div>
-                        <span
-                          className={`text-[11px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1.5 ${
-                            p.inStock
-                              ? "text-emerald-800 bg-emerald-50 border border-emerald-200"
-                              : "text-rose-800 bg-rose-50 border border-rose-200"
-                          }`}
-                        >
-                          <span className={`w-1.5 h-1.5 rounded-full ${p.inStock ? "bg-emerald-500" : "bg-rose-500"}`}></span>
-                          {p.inStock ? "Fresh In Kitchen" : "Next Batch Soon"}
-                        </span>
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-2">
-                        <Link
-                          href={`/shop/${p.id}`}
-                          className="flex items-center justify-center gap-1 py-2.5 rounded-xl border border-border-mid text-ink-muted text-xs font-semibold hover:bg-surface-warm transition-colors"
-                        >
-                          <Eye className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Nutrition Info</span>
-                        </Link>
-
-                        <button
-                          onClick={() => handleAdd(p)}
-                          disabled={!p.inStock}
-                          className={`flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-bold shadow-sm transition-all ${
-                            !p.inStock
-                              ? "bg-stone-200 text-stone-500 cursor-not-allowed border border-stone-300 shadow-none"
-                              : isAdded
-                              ? "bg-forest text-gold-300"
-                              : "bg-gold-600 hover:bg-gold-700 text-white"
-                          }`}
-                        >
-                          {!p.inStock ? (
-                            <span>Unavailable</span>
-                          ) : isAdded ? (
-                            <>
-                              <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                              <span>Added!</span>
-                            </>
-                          ) : (
-                            <>
-                              <ShoppingBag className="w-3.5 h-3.5" aria-hidden="true" />
-                              <span>Add to Bag</span>
-                            </>
-                          )}
-                        </button>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
+              {filteredProducts.map((p) => (
+                <ProductCard
+                  key={p.id}
+                  product={p}
+                  onQuickView={setModalProduct}
+                />
+              ))}
             </div>
 
             <div className="text-center pt-8 animate-fade-in-up">
