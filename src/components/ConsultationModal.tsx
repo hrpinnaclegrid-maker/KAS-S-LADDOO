@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { X, Calendar, Clock, HeartHandshake, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
 import { ConsultationBooking } from "@/types";
+import { getMinConsultationDateISO, isConsultationSlotAllowed } from "@/lib/bookingCutoff";
 
 interface ConsultationModalProps {
   isOpen: boolean;
@@ -24,6 +25,20 @@ export default function ConsultationModal({ isOpen, onClose }: ConsultationModal
   const [bookingConfirmed, setBookingConfirmed] = useState<ConsultationBooking | null>(null);
 
   if (!isOpen) return null;
+
+  const minDateISO = getMinConsultationDateISO();
+
+  const handleDateChange = (newDate: string) => {
+    const firstAllowedSlot = timeSlots.find((ts) => isConsultationSlotAllowed(newDate, ts).allowed);
+    setFormData((prev) => ({
+      ...prev,
+      preferredDate: newDate,
+      preferredTime:
+        isConsultationSlotAllowed(newDate, prev.preferredTime).allowed || !firstAllowedSlot
+          ? prev.preferredTime
+          : firstAllowedSlot,
+    }));
+  };
 
   const topics = [
     "Nutritional Psychology & Mindful Snacking Habits",
@@ -48,6 +63,15 @@ export default function ConsultationModal({ isOpen, onClose }: ConsultationModal
 
     if (!formData.clientName.trim() || !formData.phone.trim() || !formData.preferredDate) {
       setError("Please fill in your name, contact phone number, and preferred date.");
+      return;
+    }
+
+    const slotCheck = isConsultationSlotAllowed(formData.preferredDate, formData.preferredTime);
+    if (!slotCheck.allowed) {
+      setError(
+        slotCheck.reason ||
+          "Consultations require at least 24 hours advance notice. Instant or same-day bookings are not available."
+      );
       return;
     }
 
@@ -237,6 +261,13 @@ export default function ConsultationModal({ isOpen, onClose }: ConsultationModal
             </div>
 
             {/* Date & Time Slot */}
+            <div className="bg-amber-50/80 border border-amber-200 rounded-xl p-2.5 text-[11px] text-amber-900 flex items-start gap-2">
+              <Clock className="w-3.5 h-3.5 text-amber-700 shrink-0 mt-0.5" />
+              <span>
+                <strong>24-Hour Advance Booking Cut-Off:</strong> No instant or same-day bookings. Please choose a slot at least 24 hours ahead.
+              </span>
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-semibold text-[#4A3E31] mb-1">
@@ -245,8 +276,9 @@ export default function ConsultationModal({ isOpen, onClose }: ConsultationModal
                 <input
                   type="date"
                   required
+                  min={minDateISO}
                   value={formData.preferredDate}
-                  onChange={(e) => setFormData({ ...formData, preferredDate: e.target.value })}
+                  onChange={(e) => handleDateChange(e.target.value)}
                   className="w-full px-3.5 py-2 text-xs sm:text-sm bg-white border border-[#E5DAC6] rounded-xl focus:ring-2 focus:ring-[#C28833]/40 outline-none text-[#2D261E]"
                 />
               </div>
@@ -260,11 +292,14 @@ export default function ConsultationModal({ isOpen, onClose }: ConsultationModal
                   onChange={(e) => setFormData({ ...formData, preferredTime: e.target.value })}
                   className="w-full px-3.5 py-2 text-xs sm:text-sm bg-white border border-[#E5DAC6] rounded-xl focus:ring-2 focus:ring-[#C28833]/40 outline-none text-[#2D261E]"
                 >
-                  {timeSlots.map((ts, idx) => (
-                    <option key={idx} value={ts}>
-                      {ts}
-                    </option>
-                  ))}
+                  {timeSlots.map((ts, idx) => {
+                    const slotAllowed = !formData.preferredDate || isConsultationSlotAllowed(formData.preferredDate, ts).allowed;
+                    return (
+                      <option key={idx} value={ts} disabled={!slotAllowed}>
+                        {slotAllowed ? ts : `${ts} (Within 24h — Unavailable)`}
+                      </option>
+                    );
+                  })}
                 </select>
               </div>
             </div>

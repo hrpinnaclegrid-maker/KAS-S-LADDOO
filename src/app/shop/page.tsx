@@ -13,7 +13,9 @@ import {
   SlidersHorizontal,
   ArrowRight,
   X,
+  Clock,
 } from "lucide-react";
+import { getOrderDispatchInfo } from "@/lib/bookingCutoff";
 import { initialProducts } from "@/data/initialData";
 import { LadduProduct, ProductCategory } from "@/types";
 import { useCart } from "@/context/CartContext";
@@ -126,6 +128,14 @@ export default function ShopPage() {
               title="The Homemade Laddu Collection"
               description="Our 5 signature varieties prepared fresh daily in 250 g retail packs using wholesome dates, dry fruits, seeds, and finger millet."
             />
+          </div>
+        </div>
+
+        {/* Order Cut-off & 24-Hour Fresh Dispatch Notice */}
+        <div className="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900 flex items-start sm:items-center gap-3">
+          <Clock className="w-4 h-4 text-amber-700 shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
+          <div>
+            <strong>Order Cut-Off &amp; Dispatch Time:</strong> {getOrderDispatchInfo().shortNotice}
           </div>
         </div>
 

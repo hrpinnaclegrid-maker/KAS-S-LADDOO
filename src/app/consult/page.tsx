@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { ConsultationBooking } from "@/types";
 import { openRazorpayCheckout } from "@/lib/razorpay";
+import { getMinConsultationDateISO, isConsultationSlotAllowed } from "@/lib/bookingCutoff";
 import { Container, Section, SectionHeader, Button, Input, Textarea, Card, Badge } from "@/components/ui";
 
 const CONSULTATION_FEE = Number(process.env.NEXT_PUBLIC_CONSULTATION_FEE || 999);
@@ -87,6 +88,19 @@ export default function ConsultPage() {
   const [error, setError] = useState<string | null>(null);
   const [paymentMode, setPaymentMode] = useState<"razorpay" | "later">("razorpay");
   const [confirmedBooking, setConfirmedBooking] = useState<ConsultationBooking | null>(null);
+  const minDateISO = getMinConsultationDateISO();
+
+  const handleDateChange = (newDate: string) => {
+    const firstAllowedSlot = timeSlots.find((s) => isConsultationSlotAllowed(newDate, s).allowed);
+    setFormData((prev) => ({
+      ...prev,
+      preferredDate: newDate,
+      preferredTime:
+        isConsultationSlotAllowed(newDate, prev.preferredTime).allowed || !firstAllowedSlot
+          ? prev.preferredTime
+          : firstAllowedSlot,
+    }));
+  };
 
   const saveConsultationBooking = async (paymentMeta?: { razorpayOrderId: string; razorpayPaymentId: string }) => {
     const res = await fetch("/api/consultations", {
@@ -115,6 +129,15 @@ export default function ConsultPage() {
 
     if (!formData.clientName.trim() || !formData.phone.trim() || !formData.preferredDate) {
       setError("Please fill in your name, contact phone number, and preferred appointment date.");
+      return;
+    }
+
+    const slotCheck = isConsultationSlotAllowed(formData.preferredDate, formData.preferredTime);
+    if (!slotCheck.allowed) {
+      setError(
+        slotCheck.reason ||
+          "Consultations require at least 24 hours advance notice. Instant or same-day bookings are not available."
+      );
       return;
     }
 
@@ -285,13 +308,20 @@ export default function ConsultPage() {
                 <span className="w-6 h-6 rounded-full bg-gold-100 text-gold-600 flex items-center justify-center text-xs font-bold">2</span>
                 <span className="text-xs font-bold uppercase tracking-wider text-forest-700">Preferred Schedule</span>
               </div>
+              <div className="bg-amber-50/80 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 flex items-start gap-2">
+                <Clock className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
+                <span>
+                  <strong>24-Hour Advance Booking Cut-Off:</strong> No instant or same-day consultations. Please select a date and slot at least <strong>24 hours in advance</strong>.
+                </span>
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Input
                   label="Select Preferred Date *"
                   type="date"
                   required
+                  min={minDateISO}
                   value={formData.preferredDate}
-                  onChange={(e) => setFormData({ ...formData, preferredDate: e.target.value })}
+                  onChange={(e) => handleDateChange(e.target.value)}
                   leftIcon={<Calendar className="w-4 h-4" />}
                 />
                 <div>
@@ -301,11 +331,14 @@ export default function ConsultPage() {
                     onChange={(e) => setFormData({ ...formData, preferredTime: e.target.value })}
                     className="input appearance-none bg-[url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 fill=%27none%27 viewBox=%270 0 20 20%27%3E%3Cpath stroke=%27%23655544%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27 stroke-width=%271.5%27 d=%27M6 8l4 4 4-4%27/%3E%3C/svg%27%3E')] bg-right-3 bg-center bg-no-repeat pr-10"
                   >
-                    {timeSlots.map((s, idx) => (
-                      <option key={idx} value={s}>
-                        {s}
-                      </option>
-                    ))}
+                    {timeSlots.map((s, idx) => {
+                      const slotAllowed = !formData.preferredDate || isConsultationSlotAllowed(formData.preferredDate, s).allowed;
+                      return (
+                        <option key={idx} value={s} disabled={!slotAllowed}>
+                          {slotAllowed ? s : `${s} (Within 24h — Unavailable)`}
+                        </option>
+                      );
+                    })}
                   </select>
                 </div>
               </div>

@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { X, CheckCircle, ShieldCheck, Truck, MessageCircle, AlertCircle, Loader2 } from "lucide-react";
+import { X, CheckCircle, ShieldCheck, Truck, MessageCircle, AlertCircle, Loader2, Clock } from "lucide-react";
 import { CartItem, CustomerOrder } from "@/types";
+import { getOrderDispatchInfo } from "@/lib/bookingCutoff";
 
 interface CheckoutModalProps {
   isOpen: boolean;
@@ -110,6 +111,13 @@ export default function CheckoutModal({
 
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
+          <div className="bg-amber-50/90 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 flex items-start gap-2">
+            <Clock className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+            <span>
+              <strong>Cut-Off 12:00 PM (1200 hrs IST):</strong> {getOrderDispatchInfo().dynamicStatusMessage} (No instant/same-day dispatch.)
+            </span>
+          </div>
+
           {error && (
             <div className="bg-rose-50 border border-rose-200 text-rose-800 p-3 rounded-xl text-xs flex items-center space-x-2">
               <AlertCircle className="w-4 h-4 shrink-0" />

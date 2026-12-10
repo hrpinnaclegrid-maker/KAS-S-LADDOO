@@ -1,8 +1,9 @@
 "use client";
 
 import React from "react";
-import { X, Trash2, Plus, Minus, ArrowRight, ShoppingBag, ShieldCheck, Truck } from "lucide-react";
+import { X, Trash2, Plus, Minus, ArrowRight, ShoppingBag, ShieldCheck, Truck, Clock } from "lucide-react";
 import { CartItem } from "@/types";
+import { getOrderDispatchInfo } from "@/lib/bookingCutoff";
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -163,6 +164,13 @@ export default function CartDrawer({
                 <span>Total Amount</span>
                 <span className="text-[#B45309]">₹{total}</span>
               </div>
+            </div>
+
+            <div className="bg-amber-50/90 border border-amber-200 rounded-xl p-2.5 text-[11px] text-amber-900 flex items-start gap-2">
+              <Clock className="w-3.5 h-3.5 text-amber-700 shrink-0 mt-0.5" />
+              <span>
+                <strong>Dispatch &amp; Cut-Off:</strong> {getOrderDispatchInfo().shortNotice}
+              </span>
             </div>
 
             <button

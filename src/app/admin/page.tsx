@@ -55,6 +55,7 @@ import { downloadCsv } from "@/lib/csv";
 import { Container, Button, Card, Badge, Input } from "@/components/ui";
 import BillsTab from "@/components/admin/BillsTab";
 import SalesRevenueTab from "@/components/admin/SalesRevenueTab";
+import StaffPortalView from "@/components/admin/StaffPortalView";
 
 export default function AdminPage() {
   // Session & Authentication
@@ -603,7 +604,7 @@ export default function AdminPage() {
   const totalExpensesAmt = expenses.reduce((sum, e) => sum + (e.amount || 0), 0);
   const netProfitAmt = totalRevenue - totalExpensesAmt;
   const pendingBillsCount = bills.filter((b) => b.status === "Draft" || b.status === "Sent").length;
-  const pendingOrders = orders.filter((o) => o.status === "Received" || o.status === "Preparing").length;
+  const pendingOrders = orders.filter((o) => o.status === "Received" || o.status === "Preparing" || o.status === "Packed").length;
   const pendingConsultations = consultations.filter((c) => c.status === "Pending Review").length;
 
   const handleExportOrdersCsv = () => {
@@ -798,206 +799,18 @@ export default function AdminPage() {
   // VIEW 3: STAFF PACKING STATION (RESTRICTED TO PACKAGING ONLY)
   // -------------------------------------------------------------
   if (currentUser.role === "staff") {
-    const packingOrders = orders.filter((o) => o.status === "Received" || o.status === "Preparing");
-    const aggregated: Record<string, { name: string; qty: number; orderIds: string[] }> = {};
-
-    packingOrders.forEach((order) => {
-      (order.items || []).forEach((item) => {
-        const key = item.productId;
-        if (!aggregated[key]) {
-          aggregated[key] = { name: item.productName || item.productId, qty: 0, orderIds: [] };
-        }
-        aggregated[key].qty += item.quantity || 1;
-        if (!aggregated[key].orderIds.includes(order.id)) aggregated[key].orderIds.push(order.id);
-      });
-    });
-
     return (
-      <div className="min-h-screen bg-cream py-8 sm:py-12">
-        <Container>
-          {/* Header */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border-light pb-6">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse" />
-                <span className="text-xs font-bold text-amber-800 uppercase tracking-widest">Kitchen Packaging Live</span>
-              </div>
-              <h1 className="text-2xl sm:text-3xl font-serif font-bold text-ink-dark">Laddu Packing Station</h1>
-              <p className="text-xs font-semibold text-ink-muted mt-0.5">
-                Logged in as <strong>{currentUser.name}</strong> ({currentUser.username}) &bull; Packaging Staff Access
-              </p>
-            </div>
-
-            <div className="flex items-center gap-2 sm:gap-3">
-              <Button variant="ghost" size="sm" onClick={loadData} disabled={loading} leftIcon={<RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />}>
-                Refresh
-              </Button>
-              <button
-                onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 bg-forest text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow hover:bg-forest-light transition-all"
-              >
-                <Printer className="w-3.5 h-3.5" />
-                Print Packing Sheet
-              </button>
-              <button
-                onClick={handleLogout}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-3 py-2 rounded-xl transition-colors"
-              >
-                <LogOut className="w-3.5 h-3.5" />
-                Sign Out
-              </button>
-            </div>
-          </div>
-
-          {/* Packing Content */}
-          <div className="mt-6 space-y-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-lg font-serif font-bold text-ink-dark flex items-center gap-2">
-                  <ClipboardList className="w-5 h-5 text-amber-600" />
-                  Today's Active Laddu Orders to Pack
-                </h2>
-                <p className="text-xs text-ink-muted">
-                  {packingOrders.length} order(s) currently awaiting packaging &amp; dispatch
-                </p>
-              </div>
-            </div>
-
-            {packingOrders.length === 0 ? (
-              <Card variant="outlined" padding="lg" className="text-center space-y-3 py-12">
-                <CheckCircle className="w-12 h-12 text-emerald-500 mx-auto" />
-                <p className="font-serif font-bold text-xl text-ink-dark">All Laddus Packed! 🎉</p>
-                <p className="text-sm text-ink-muted">No pending customer orders requiring packaging at the moment.</p>
-              </Card>
-            ) : (
-              <>
-                {/* Aggregate Summary Table */}
-                <Card variant="outlined" padding="lg" className="space-y-4">
-                  <div className="flex items-center justify-between border-b border-border-light pb-3">
-                    <h3 className="font-serif font-bold text-base text-ink-dark flex items-center gap-2">
-                      <FileText className="w-4 h-4 text-amber-600" />
-                      Total Laddus to Prepare (All Active Orders)
-                    </h3>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 bg-amber-100 px-2.5 py-1 rounded-full">
-                      Kitchen Packing Summary
-                    </span>
-                  </div>
-
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-xs border-collapse">
-                      <thead>
-                        <tr className="bg-[#FAF6EE] border-b border-border-light">
-                          <th className="text-left p-3 font-bold text-ink-dark">Laddu Formulation</th>
-                          <th className="text-center p-3 font-bold text-ink-dark">Total Units</th>
-                          <th className="text-left p-3 font-bold text-ink-dark">Order IDs</th>
-                          <th className="text-center p-3 font-bold text-ink-dark">Packed ✓</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-border-light">
-                        {Object.entries(aggregated).map(([key, val]) => (
-                          <tr key={key} className={`hover:bg-surface-warm transition-colors ${packedChecklist[key] ? "opacity-50 line-through" : ""}`}>
-                            <td className="p-3 font-medium text-ink-dark">{val.name}</td>
-                            <td className="p-3 text-center">
-                              <span className="bg-forest text-white font-bold text-[11px] px-3 py-1 rounded-full">×{val.qty}</span>
-                            </td>
-                            <td className="p-3 text-ink-muted font-mono">{val.orderIds.join(", ")}</td>
-                            <td className="p-3 text-center">
-                              <button
-                                onClick={() => setPackedChecklist((prev) => ({ ...prev, [key]: !prev[key] }))}
-                                className={`w-7 h-7 rounded-lg border-2 flex items-center justify-center mx-auto transition-all ${
-                                  packedChecklist[key] ? "bg-emerald-600 border-emerald-600 text-white" : "border-border-mid hover:border-emerald-400"
-                                }`}
-                                aria-label={`Mark ${val.name} as packed`}
-                              >
-                                <Check className="w-4 h-4" />
-                              </button>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-
-                  {Object.values(packedChecklist).some(Boolean) && (
-                    <div className="text-right pt-2 border-t border-border-light">
-                      <button onClick={() => setPackedChecklist({})} className="text-xs text-ink-muted hover:text-rose-600 font-semibold transition-colors">
-                        Reset Checklist
-                      </button>
-                    </div>
-                  )}
-                </Card>
-
-                {/* Per-Order Packing Details */}
-                <div className="space-y-4">
-                  <h3 className="font-serif font-bold text-base text-ink-dark flex items-center gap-2">
-                    <Package className="w-4 h-4 text-amber-600" />
-                    Per-Order Packing Cards
-                  </h3>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {packingOrders.map((order) => (
-                      <Card key={order.id} variant="outlined" padding="md" className="space-y-3 bg-white hover:shadow-md transition-shadow">
-                        <div className="flex items-center justify-between border-b border-border-light pb-2">
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs font-mono font-bold text-ink-dark">{order.id}</span>
-                            <span
-                              className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                                order.status === "Received" ? "bg-blue-100 text-blue-800" : "bg-amber-100 text-amber-800"
-                              }`}
-                            >
-                              {order.status}
-                            </span>
-                          </div>
-                          <span className="text-[10px] text-ink-muted uppercase font-bold">{order.paymentMethod}</span>
-                        </div>
-
-                        <div className="text-xs text-ink-muted space-y-0.5">
-                          <div className="font-bold text-ink-dark">{order.customerName} &bull; {order.phone}</div>
-                          <div>{order.address}, {order.city} - {order.pincode}</div>
-                          {order.orderNotes && (
-                            <div className="text-[11px] italic text-amber-900 bg-amber-50 p-1.5 rounded-lg border border-amber-200/60 mt-1">
-                              Note: "{order.orderNotes}"
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Items to Pack */}
-                        <div className="bg-[#FAF6EE] rounded-xl p-2.5 space-y-1">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 block">🧺 Boxes to Pack:</span>
-                          {order.items.map((item, idx) => (
-                            <div key={idx} className="flex items-center justify-between text-xs font-medium">
-                              <span className="text-ink-dark">{item.productName || item.productId}</span>
-                              <span className="font-bold text-forest bg-emerald-100 px-2 py-0.5 rounded-full">×{item.quantity}</span>
-                            </div>
-                          ))}
-                        </div>
-
-                        {/* Staff Actions */}
-                        <div className="flex items-center justify-end gap-2 pt-1 border-t border-border-light">
-                          <button
-                            onClick={() => handleUpdateOrderStatus(order.id, "Preparing")}
-                            disabled={order.status === "Preparing" || updatingId === order.id}
-                            className="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-amber-100 text-amber-800 hover:bg-amber-200 disabled:opacity-40 transition-colors"
-                          >
-                            Mark Preparing
-                          </button>
-                          <button
-                            onClick={() => handleUpdateOrderStatus(order.id, "Dispatched")}
-                            disabled={updatingId === order.id}
-                            className="text-[11px] font-bold px-3 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-40 transition-colors flex items-center gap-1 shadow-sm"
-                          >
-                            <Check className="w-3.5 h-3.5" /> Mark Dispatched
-                          </button>
-                        </div>
-                      </Card>
-                    ))}
-                  </div>
-                </div>
-              </>
-            )}
-          </div>
-        </Container>
-      </div>
+      <StaffPortalView
+        currentUser={currentUser}
+        orders={orders}
+        loading={loading}
+        updatingId={updatingId}
+        packedChecklist={packedChecklist}
+        setPackedChecklist={setPackedChecklist}
+        onRefresh={loadData}
+        onLogout={handleLogout}
+        onUpdateOrderStatus={handleUpdateOrderStatus}
+      />
     );
   }
 
@@ -1294,7 +1107,7 @@ export default function AdminPage() {
                 <div className="flex items-center gap-2 overflow-x-auto">
                   <Filter className="w-4 h-4 text-ink-muted" />
                   <span className="text-xs text-ink-muted">Status:</span>
-                  {["all", "Received", "Preparing", "Dispatched", "Delivered", "Cancelled"].map((st) => (
+                  {["all", "Received", "Preparing", "Packed", "Dispatched", "Delivered", "Cancelled"].map((st) => (
                     <button
                       key={st}
                       onClick={() => setSelectedStatus(st)}
@@ -1336,6 +1149,7 @@ export default function AdminPage() {
                         >
                           <option value="Received">Received</option>
                           <option value="Preparing">Preparing in Kitchen</option>
+                          <option value="Packed">Packed &amp; Ready</option>
                           <option value="Dispatched">Dispatched</option>
                           <option value="Delivered">Delivered</option>
                           <option value="Cancelled">Cancelled</option>
@@ -1394,7 +1208,7 @@ export default function AdminPage() {
         {/* TAB 2: PACKING LIST */}
         {/* ------------------------------------------------------------- */}
         {activeTab === "packing" && (() => {
-          const packingOrders = orders.filter((o) => o.status === "Received" || o.status === "Preparing");
+          const packingOrders = orders.filter((o) => o.status === "Received" || o.status === "Preparing" || o.status === "Packed");
           const aggregated: Record<string, { name: string; qty: number; orderIds: string[] }> = {};
 
           packingOrders.forEach((order) => {

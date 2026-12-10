@@ -46,7 +46,7 @@ export interface CartItem {
   quantity: number;
 }
 
-export type OrderStatus = "Received" | "Preparing" | "Dispatched" | "Delivered" | "Cancelled";
+export type OrderStatus = "Received" | "Preparing" | "Packed" | "Dispatched" | "Delivered" | "Cancelled";
 
 export interface CustomerOrder {
   id: string;

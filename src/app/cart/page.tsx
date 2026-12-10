@@ -11,7 +11,9 @@ import {
   ShieldCheck,
   Truck,
   ArrowLeft,
+  Clock,
 } from "lucide-react";
+import { getOrderDispatchInfo } from "@/lib/bookingCutoff";
 import { useCart } from "@/context/CartContext";
 import { Container, Card, Badge } from "@/components/ui";
 
@@ -199,6 +201,13 @@ export default function CartPage() {
                     <span>Estimated Total</span>
                     <span className="text-gold-600 font-serif">₹{total}</span>
                   </div>
+                </div>
+
+                <div className="bg-amber-50/80 border border-amber-200 rounded-xl p-3 text-[11px] text-amber-900 flex items-start gap-2">
+                  <Clock className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
+                  <span>
+                    <strong>Dispatch &amp; Cut-Off:</strong> {getOrderDispatchInfo().dynamicStatusMessage} (No instant/same-day dispatch.)
+                  </span>
                 </div>
 
                 <div className="space-y-3 pt-2">

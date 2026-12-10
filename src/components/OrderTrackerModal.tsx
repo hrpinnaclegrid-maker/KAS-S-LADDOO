@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from "react";
-import { X, Search, CheckCircle2, Clock, Truck, Home, AlertCircle, Loader2 } from "lucide-react";
+import { X, Search, CheckCircle2, Clock, Truck, Home, AlertCircle, Loader2, Package } from "lucide-react";
 import { CustomerOrder, OrderStatus } from "@/types";
 
 interface OrderTrackerModalProps {
@@ -56,13 +56,14 @@ export default function OrderTrackerModal({
   const steps: { key: OrderStatus; label: string; desc: string; icon: React.ElementType }[] = [
     { key: "Received", label: "Order Received", desc: "Order logged and ingredients prepared", icon: Clock },
     { key: "Preparing", label: "Fresh Hand-Rolling", desc: "Slow roasted in desi cow ghee", icon: CheckCircle2 },
+    { key: "Packed", label: "Packed & Sealed", desc: "Airtight box ready for courier", icon: Package },
     { key: "Dispatched", label: "Dispatched", desc: "Sealed airtight & handed to courier", icon: Truck },
     { key: "Delivered", label: "Delivered", desc: "Enjoy your mindful laddu experience", icon: Home }
   ];
 
   const getStepStatus = (stepKey: OrderStatus) => {
     if (!order) return "upcoming";
-    const statusOrder: OrderStatus[] = ["Received", "Preparing", "Dispatched", "Delivered"];
+    const statusOrder: OrderStatus[] = ["Received", "Preparing", "Packed", "Dispatched", "Delivered"];
     const currentIndex = statusOrder.indexOf(order.status);
     const stepIndex = statusOrder.indexOf(stepKey);
 

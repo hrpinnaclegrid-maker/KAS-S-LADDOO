@@ -17,7 +17,9 @@ import {
   MapPin,
   Phone,
   CreditCard,
+  Clock,
 } from "lucide-react";
+import { getOrderDispatchInfo } from "@/lib/bookingCutoff";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import { useCart } from "@/context/CartContext";
 import { openRazorpayCheckout } from "@/lib/razorpay";
@@ -215,6 +217,12 @@ export default function CheckoutPage() {
                 <span>Total Amount:</span>
                 <span className="text-gold-600">₹{placedOrder.totalAmount}</span>
               </div>
+              <div className="bg-amber-50/80 border border-amber-200 rounded-xl p-2.5 text-[11px] text-amber-900 flex items-start gap-2 mt-2">
+                <Clock className="w-3.5 h-3.5 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
+                <span>
+                  <strong>Estimated Dispatch:</strong> {getOrderDispatchInfo().dynamicStatusMessage}
+                </span>
+              </div>
             </Card>
 
             {/* Actions */}
@@ -258,6 +266,16 @@ export default function CheckoutPage() {
             </div>
 
             <form onSubmit={handleSubmit} className="bg-white rounded-2xl p-6 sm:p-10 border border-border-light shadow-sm space-y-8">
+              <div className="bg-amber-50/80 border border-amber-200 rounded-xl p-4 text-xs text-amber-900 flex items-start gap-2.5">
+                <Clock className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
+                <div className="space-y-0.5">
+                  <div className="font-bold">Order Cut-Off &amp; 24-Hour Fresh Dispatch Policy</div>
+                  <div>
+                    {getOrderDispatchInfo().dynamicStatusMessage} Daily cut-off is <strong>12:00 PM (1200 hrs IST)</strong> — no instant or same-day dispatch.
+                  </div>
+                </div>
+              </div>
+
               {error && (
                 <div className="bg-rose-50 border border-rose-200 text-rose-800 p-4 rounded-xl text-xs flex items-center gap-2 animate-fade-in" role="alert">
                   <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />

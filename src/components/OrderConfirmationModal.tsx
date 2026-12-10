@@ -1,9 +1,10 @@
 "use client";
 
 import React from "react";
-import { CheckCircle2, Truck, Copy, X } from "lucide-react";
+import { CheckCircle2, Truck, Copy, X, Clock } from "lucide-react";
 import { CustomerOrder } from "@/types";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
+import { getOrderDispatchInfo } from "@/lib/bookingCutoff";
 
 interface OrderConfirmationModalProps {
   order: CustomerOrder | null;
@@ -93,6 +94,12 @@ Looking forward to my fresh homemade laddus! ✨`
           <div className="flex justify-between pt-2 border-t border-[#EFE8D8] font-bold text-sm text-[#27211A]">
             <span>Total Payable:</span>
             <span className="text-[#B45309]">₹{order.totalAmount}</span>
+          </div>
+          <div className="bg-amber-50/80 border border-amber-200 rounded-xl p-2.5 text-[11px] text-amber-900 flex items-start gap-2 mt-2">
+            <Clock className="w-3.5 h-3.5 text-amber-700 shrink-0 mt-0.5" />
+            <span>
+              <strong>Dispatch Time:</strong> {getOrderDispatchInfo().dynamicStatusMessage}
+            </span>
           </div>
         </div>
 

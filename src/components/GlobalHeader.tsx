@@ -54,7 +54,7 @@ export default function GlobalHeader() {
       </div>
 
       {/* Main Sticky Navbar */}
-      <header className="sticky top-0 z-[200] bg-cream/95 backdrop-blur-md border-b border-border-light transition-all">
+      <header className="sticky top-0 z-[200] bg-cream/95 backdrop-blur-md border-b border-border-light transition-all print:hidden">
         <div className="container-custom">
           <div className="flex items-center justify-between h-20">
             {/* Brand Logo & Emblem */}

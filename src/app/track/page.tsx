@@ -23,6 +23,7 @@ import { Container, Section, SectionHeader, Button, Card, Badge, Input } from "@
 const steps: { key: OrderStatus; label: string; desc: string; icon: React.ElementType }[] = [
   { key: "Received", label: "Order Received", desc: "Batch recipe queued in kitchen", icon: Clock },
   { key: "Preparing", label: "Hand-Rolling & Roasting", desc: "Crafted in small batches with cow ghee", icon: CheckCircle2 },
+  { key: "Packed", label: "Freshly Packed", desc: "Sealed airtight & quality checked", icon: Package },
   { key: "Dispatched", label: "Dispatched in Airtight Box", desc: "Handed over to express courier", icon: Truck },
   { key: "Delivered", label: "Delivered to Doorstep", desc: "Mindful nourishment ready to enjoy", icon: Home },
 ];
@@ -68,7 +69,7 @@ function TrackOrderContent() {
 
   const getStepStatus = (stepKey: OrderStatus) => {
     if (!order) return "upcoming";
-    const statusOrder: OrderStatus[] = ["Received", "Preparing", "Dispatched", "Delivered"];
+    const statusOrder: OrderStatus[] = ["Received", "Preparing", "Packed", "Dispatched", "Delivered"];
     const currentIndex = statusOrder.indexOf(order.status);
     const stepIndex = statusOrder.indexOf(stepKey);
 

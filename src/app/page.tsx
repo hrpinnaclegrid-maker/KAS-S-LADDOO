@@ -176,7 +176,7 @@ export default function HomePage() {
                   FSSAI Reg. 23326011007341
                 </span>
                 <span aria-hidden="true">&bull;</span>
-                <span>Pan-India Dispatch</span>
+                <span>12:00 PM Cut-Off &bull; 24-Hr Fresh Dispatch</span>
               </div>
             </div>
 

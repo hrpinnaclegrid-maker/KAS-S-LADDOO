@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getConsultations, createConsultation, updateConsultationStatus } from "@/lib/db";
+import { isConsultationSlotAllowed } from "@/lib/bookingCutoff";
 
 export async function GET() {
   try {
@@ -18,6 +19,19 @@ export async function POST(request: Request) {
     if (!clientName || !phone || !topic || !preferredDate) {
       return NextResponse.json(
         { success: false, error: "Please provide client name, phone, consultation topic, and preferred date." },
+        { status: 400 }
+      );
+    }
+
+    const slotCheck = isConsultationSlotAllowed(preferredDate, preferredTime);
+    if (!slotCheck.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            slotCheck.reason ||
+            "Consultations require at least 24 hours advance notice. Instant or same-day bookings are not available.",
+        },
         { status: 400 }
       );
     }

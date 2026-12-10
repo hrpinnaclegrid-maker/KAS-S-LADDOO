@@ -314,7 +314,7 @@
       "paymentMethod": "upi",
       "orderNotes": "Deliver with care",
       "id": "KAS-5053",
-      "status": "Dispatched",
+      "status": "Received",
       "statusHistory": [
         {
           "status": "Received",
@@ -325,6 +325,16 @@
           "status": "Dispatched",
           "timestamp": "2026-10-31T07:20:27.076Z",
           "note": "Status marked as Dispatched in kitchen portal"
+        },
+        {
+          "status": "Delivered",
+          "timestamp": "2026-12-10T15:32:35.158Z",
+          "note": "Status marked as Delivered by Staff"
+        },
+        {
+          "status": "Received",
+          "timestamp": "2026-12-10T15:36:37.845Z",
+          "note": "Status marked as Received by Staff"
         }
       ],
       "createdAt": "2026-10-20T13:37:07.163Z"
