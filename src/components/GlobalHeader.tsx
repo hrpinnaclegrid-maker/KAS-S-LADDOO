@@ -11,9 +11,10 @@ import {
   Truck,
   HeartHandshake,
   ShieldCheck,
-  MessageCircle,
 } from "lucide-react";
+import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import { useCart } from "@/context/CartContext";
+import { BRAND_CONFIG } from "@/config/brand";
 
 const navLinks = [
   { href: "/shop", label: "Shop Laddus", highlight: true },
@@ -27,6 +28,10 @@ export default function GlobalHeader() {
   const pathname = usePathname();
   const { cartCount, setIsCartDrawerOpen } = useCart();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  if (pathname?.startsWith("/admin")) {
+    return null;
+  }
 
   return (
     <>
@@ -43,9 +48,8 @@ export default function GlobalHeader() {
           </span>
           100% VEGETARIAN
         </span>
-        <Sparkles className="w-3.5 h-3.5 text-gold-300 animate-pulse shrink-0 hidden xs:inline" aria-hidden="true" />
         <span className="truncate text-[#E5EFE8]">
-          <strong className="text-gold-200">KAS Nourish &amp; Nurture Foods</strong> • Handcrafted Daily in Pure Desi Cow Ghee • Zero Refined Sugar • Free Dispatch over ₹1,200
+          <strong className="text-gold-200">KAS Nourish &amp; Nurture Foods</strong> &bull; Prepared Fresh Daily &bull; Zero Refined Sugar &bull; Free Dispatch over ₹1,200
         </span>
       </div>
 
@@ -56,8 +60,12 @@ export default function GlobalHeader() {
             {/* Brand Logo & Emblem */}
             <Link href="/" className="flex items-center gap-3.5 group" aria-label="KAS Nourish & Nurture Foods Homepage">
               <div className="relative">
-                <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-[#D4AF37] via-[#C28833] to-[#92400E] flex items-center justify-center text-white font-serif font-bold text-lg sm:text-xl shadow-md border border-amber-200/50 group-hover:scale-105 transition-transform duration-300">
-                  <span className="tracking-tighter">KAS</span>
+                <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl overflow-hidden bg-[#FAF5EB] shadow-sm border border-[#E3D7C1] group-hover:scale-105 transition-transform duration-300">
+                  <img
+                    src="/kas-logo.jpg"
+                    alt="KAS Nourish & Nurture Foods — Healing Mind, Body & Soul"
+                    className="w-full h-full object-cover scale-125"
+                  />
                 </div>
                 <div className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-600 border-2 border-white flex items-center justify-center shadow-xs">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-300" aria-hidden="true" />
@@ -78,14 +86,14 @@ export default function GlobalHeader() {
             </Link>
 
             {/* Desktop Navigation Links */}
-            <nav className="hidden lg:flex items-center gap-7 text-sm font-medium text-ink-muted" aria-label="Main navigation">
+            <nav className="hidden lg:flex items-center gap-4 xl:gap-6 text-[13px] xl:text-sm font-medium text-ink-muted" aria-label="Main navigation">
               {navLinks.map((link) => {
                 const isActive = pathname === link.href;
                 return (
                   <Link
                     key={link.href}
                     href={link.href}
-                    className={`relative py-1.5 transition-colors flex items-center gap-1.5 ${
+                    className={`relative py-1.5 transition-colors flex items-center gap-1.5 whitespace-nowrap ${
                       isActive
                         ? "text-gold-600 font-bold"
                         : "hover:text-gold-600 text-ink-muted"
@@ -105,43 +113,31 @@ export default function GlobalHeader() {
             </nav>
 
             {/* Header Right Actions */}
-            <div className="flex items-center gap-2 sm:gap-3">
-              {/* WhatsApp Concierge Shortcut */}
-              <a
-                href="https://wa.me/919999999999?text=Hello%20Dr.%20KAS%20Team!%20I%20would%20like%20to%20inquire%20about%20your%20artisanal%20laddus."
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hidden xl:inline-flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300/80 px-2.5 py-1.5 rounded-xl text-xs font-semibold shadow-xs transition-colors"
-                title="Connect on WhatsApp Concierge"
-              >
-                <MessageCircle className="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" />
-                <span>Concierge</span>
-              </a>
-
+            <div className="flex items-center gap-2 sm:gap-2.5">
               {/* Order Tracking Quick Link */}
               <Link
                 href="/track"
-                className="hidden md:flex items-center gap-1.5 text-xs font-medium text-ink-light hover:text-gold-600 bg-surface-muted hover:bg-border-mid px-3 py-2 rounded-xl transition-all"
+                className="hidden md:inline-flex items-center gap-1.5 h-10 text-xs font-semibold text-ink-light hover:text-gold-600 bg-surface-muted hover:bg-border-mid px-3 rounded-xl transition-all whitespace-nowrap shrink-0"
                 title="Track order shipment"
               >
-                <Truck className="w-3.5 h-3.5 text-gold-600" aria-hidden="true" />
+                <Truck className="w-4 h-4 text-gold-600 shrink-0" aria-hidden="true" />
                 <span>Track Order</span>
               </Link>
 
               {/* Admin Console Shortcut */}
               <Link
                 href="/admin"
-                className="hidden 2xl:flex items-center gap-1 text-xs font-medium text-ink-muted hover:text-forest-700 bg-white border border-border-mid px-2.5 py-2 rounded-xl transition-colors"
+                className="hidden 2xl:inline-flex items-center gap-1.5 h-10 text-xs font-semibold text-ink-muted hover:text-forest-700 bg-white border border-border-mid px-3 rounded-xl transition-colors"
                 title="Kitchen Management Portal"
               >
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
+                <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" aria-hidden="true" />
                 <span>Admin</span>
               </Link>
 
               {/* Shopping Bag Trigger */}
               <button
                 onClick={() => setIsCartDrawerOpen(true)}
-                className="relative flex items-center gap-2 bg-gradient-to-r from-[#B45309] via-[#C28833] to-[#92400E] hover:from-[#92400E] hover:to-[#78350F] text-white px-3.5 sm:px-4 py-2.5 rounded-xl shadow-md transition-all duration-200 group active:scale-95"
+                className="relative inline-flex items-center gap-2 h-10 bg-gradient-to-r from-[#B45309] via-[#C28833] to-[#92400E] hover:from-[#92400E] hover:to-[#78350F] text-white px-3.5 sm:px-4 rounded-xl shadow-md transition-all duration-200 group active:scale-95"
                 aria-label={`View shopping bag${cartCount > 0 ? ` with ${cartCount} items` : " (empty)"}`}
               >
                 <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5 group-hover:scale-110 transition-transform" aria-hidden="true" />
@@ -211,14 +207,26 @@ export default function GlobalHeader() {
               </Link>
             </div>
 
-            <Link
-              href="/consult"
-              onClick={() => setMobileMenuOpen(false)}
-              className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-forest text-white text-sm font-semibold shadow"
-            >
-              <HeartHandshake className="w-4 h-4 text-gold-300" aria-hidden="true" />
-              <span>Book Consultation with Dr. Afroz</span>
-            </Link>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <Link
+                href="/consult"
+                onClick={() => setMobileMenuOpen(false)}
+                className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-forest text-white text-sm font-semibold shadow"
+              >
+                <HeartHandshake className="w-4 h-4 text-gold-300" aria-hidden="true" />
+                <span>Book Consultation</span>
+              </Link>
+              <a
+                href={BRAND_CONFIG.contact.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMobileMenuOpen(false)}
+                className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 text-sm font-semibold"
+              >
+                <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
+                <span>WhatsApp Support</span>
+              </a>
+            </div>
           </div>
         )}
       </header>

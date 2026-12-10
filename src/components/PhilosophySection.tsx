@@ -29,12 +29,12 @@ export default function PhilosophySection() {
       color: "from-emerald-700 to-emerald-800",
       accentBg: "bg-emerald-50 border-emerald-200 text-emerald-900",
       description:
-        "Physical well-being thrives on unadulterated real foods. Our laddus are thoughtfully handcrafted using high-grade dry fruits, nutrient-dense ancient millets (ragi, bajra, jowar), and pure desi cow ghee. We prioritize bioavailable minerals, fiber, and healthy monounsaturated fats to fuel daily vitality.",
+        "Physical well-being thrives on unadulterated real foods. Our laddus are thoughtfully handcrafted fresh daily using high-grade dry fruits, nutrient-dense seeds, finger millet (ragi), and pure desi cow ghee. We prioritize bioavailable minerals, fiber, and healthy monounsaturated fats to fuel daily vitality.",
       keyPoints: [
         "Dry fruits and nuts providing natural fats, sustained energy, and protein",
-        "Ancient millets offering mineral density, calcium, and complex carbohydrates",
-        "Naturally sweetened with dates, figs, and unrefined jaggery—no white sugar",
-        "Honoring sleep, movement, and mindful digestion as pillars of physical health"
+        "Wholesome seeds and finger millet (ragi) offering mineral density and dietary fiber",
+        "Naturally sweetened with Arabian dates and dried figs—zero refined sugar",
+        "Prepared fresh daily while honoring sleep, movement, and mindful digestion"
       ]
     },
     soul: {

@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
-import { getOrderById, updateOrderStatus } from "@/lib/db";
+import { cookies } from "next/headers";
+import { verifySessionToken } from "@/lib/auth";
+import { getOrderById, updateOrderStatus, deleteOrder } from "@/lib/db";
 
 export async function GET(
   request: Request,
@@ -38,6 +40,33 @@ export async function PATCH(
     }
 
     return NextResponse.json({ success: true, order: updated });
+  } catch (error: any) {
+    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  }
+}
+
+export async function DELETE(
+  request: Request,
+  context: { params: Promise<{ id: string }> }
+) {
+  try {
+    const cookieStore = await cookies();
+    const token = cookieStore.get("kas_session")?.value;
+    const authHeader = request.headers.get("authorization");
+    const sessionToken = token || (authHeader?.startsWith("Bearer ") ? authHeader.substring(7) : null);
+
+    const user = sessionToken ? verifySessionToken(sessionToken) : null;
+    if (!user || user.role !== "admin") {
+      return NextResponse.json({ success: false, error: "Unauthorized. Admin privileges required." }, { status: 403 });
+    }
+
+    const { id } = await context.params;
+    const deleted = await deleteOrder(id);
+    if (!deleted) {
+      return NextResponse.json({ success: false, error: "Order not found" }, { status: 404 });
+    }
+
+    return NextResponse.json({ success: true, id });
   } catch (error: any) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }

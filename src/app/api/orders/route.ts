@@ -13,7 +13,7 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { customerName, phone, email, address, city, pincode, items, subtotal, shippingFee, totalAmount, paymentMethod, orderNotes } = body;
+    const { customerName, phone, email, address, city, pincode, items, subtotal, shippingFee, totalAmount, paymentMethod, paymentStatus, razorpayOrderId, razorpayPaymentId, orderNotes } = body;
 
     if (!customerName || !phone || !address || !city || !pincode || !items || items.length === 0) {
       return NextResponse.json(
@@ -34,6 +34,9 @@ export async function POST(request: Request) {
       shippingFee: Number(shippingFee) || 0,
       totalAmount: Number(totalAmount) || 0,
       paymentMethod: paymentMethod || "upi",
+      paymentStatus: paymentStatus || (razorpayPaymentId ? "Paid" : "Pending"),
+      razorpayOrderId: razorpayOrderId || undefined,
+      razorpayPaymentId: razorpayPaymentId || undefined,
       orderNotes: orderNotes || ""
     });
 

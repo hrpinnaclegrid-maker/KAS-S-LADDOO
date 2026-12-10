@@ -14,6 +14,8 @@ interface CartContextType {
   isCartDrawerOpen: boolean;
   setIsCartDrawerOpen: (open: boolean) => void;
   lastAddedProduct: LadduProduct | null;
+  toastMessage: string | null;
+  showToast: (message: string) => void;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -32,6 +34,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>(getInitialCart);
   const [isCartDrawerOpen, setIsCartDrawerOpen] = useState(false);
   const [lastAddedProduct, setLastAddedProduct] = useState<LadduProduct | null>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const showToast = (message: string) => {
+    setToastMessage(message);
+    setTimeout(() => {
+      setToastMessage((prev) => (prev === message ? null : prev));
+    }, 3500);
+  };
 
   const saveCart = (newCart: CartItem[]) => {
     setCart(newCart);
@@ -44,7 +54,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const addToCart = (product: LadduProduct, quantity: number = 1) => {
     if (product.inStock === false) {
-      alert(`"${product.name}" is currently unavailable. Please choose another delicious laddu or check back soon!`);
+      showToast(`"${product.name}" is currently unavailable. Please choose another recipe or check back soon.`);
       return;
     }
     const existingIndex = cart.findIndex((i) => i.product.id === product.id);
@@ -103,10 +113,30 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         clearCart,
         isCartDrawerOpen,
         setIsCartDrawerOpen,
-        lastAddedProduct
+        lastAddedProduct,
+        toastMessage,
+        showToast,
       }}
     >
       {children}
+      {toastMessage && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-[300] max-w-sm bg-forest text-[#FFFDF8] border border-gold-400/60 px-4 py-3 rounded-2xl shadow-2xl text-xs sm:text-sm font-medium flex items-center gap-3 animate-fade-in-up"
+        >
+          <span className="w-2 h-2 rounded-full bg-gold-400 shrink-0" aria-hidden="true" />
+          <span className="flex-1">{toastMessage}</span>
+          <button
+            type="button"
+            onClick={() => setToastMessage(null)}
+            className="text-gold-300 hover:text-white text-xs font-bold px-1.5 py-0.5 rounded"
+            aria-label="Dismiss notification"
+          >
+            ✕
+          </button>
+        </div>
+      )}
     </CartContext.Provider>
   );
 }

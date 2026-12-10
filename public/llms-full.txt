@@ -1,0 +1,61 @@
+# KAS Nourish & Nurture Foods — Full Reference for AI Assistants
+
+> KAS Nourish & Nurture Foods is an Indian artisanal wellness food brand founded by Dr. Khan Afroz Shams (Ph.D. Organizational Psychology, Certified Nutritional Counsellor). The brand specializes in 100% vegetarian, small-batch homemade laddus made with pure desi cow ghee, premium dry fruits, sprouted millets, and ancient seeds, with zero refined sugar.
+
+## Brand Identity & Philosophy
+
+- **Brand Name:** KAS Nourish & Nurture Foods
+- **Tagline:** Healing Mind, Body & Soul — Nourishing the Body. Nurturing the Mind. Inspiring Inner Harmony.
+- **Founder:** Dr. Khan Afroz Shams (Ph.D. Organizational Psychology, Certified Nutritional Counsellor)
+- **Core Approach:** Combines traditional Indian kitchen wisdom with nutritional psychology and mindful eating habits across generations (children, working professionals, expectant/postpartum mothers, and elders).
+- **Key Commitments:**
+  - 100% Vegetarian
+  - 100% Pure Desi Cow Ghee (zero palm oil, vanaspati, or trans fats)
+  - Zero Refined Sugar (naturally sweetened with Arabian dates, sun-dried figs/anjeer, and raw jaggery depending on recipe)
+  - Hand-rolled daily in small batches in an FSSAI-registered kitchen
+
+## Regulatory & Compliance Details
+
+- **Food Business Operator (FBO):** KAS Nourish & Nurture Foods
+- **FSSAI Registration Number:** `23326011007341`
+- **Issuing Authority:** Department of Food Safety, Government of Delhi (under FSS Act, 2006)
+- **Kind of Business:** General Manufacturing, Retailer
+- **Registered Premises:** D 603 Ranjit Vihar -1, Plot No. 15, Sector 22, Dwarka, Palam, South West, Delhi - 110077, India
+
+## Complete Product Offerings (Prepared Fresh Daily • 250 g Pack • ₹750)
+
+1. **Royal Date, Almond & Pistachio Laddu** (`/shop/kas-royal-date-almond-pistachio`)
+   - Category: Dry Fruits Collection
+   - Price: ₹750 | Pack: 250 g (Fresh Daily Pack)
+   - Highlights: Prepared Fresh Daily with dates, almonds, cashews, pistachios, and cardamom powder; zero refined sugar.
+
+2. **Anjeer, Walnut & Almond Laddu** (`/shop/kas-anjeer-walnut-almond`)
+   - Category: Dry Fruits Collection
+   - Price: ₹750 | Pack: 250 g (Fresh Daily Pack)
+   - Highlights: Prepared Fresh Daily with dried figs (anjeer), dates, almonds, walnuts, and cardamom powder; zero refined sugar.
+
+3. **Coconut, Cashew & Date Laddu** (`/shop/kas-coconut-cashew-date`)
+   - Category: Dry Fruits Collection
+   - Price: ₹750 | Pack: 250 g (Fresh Daily Pack)
+   - Highlights: Prepared Fresh Daily with dates, cashews, desiccated coconut, almonds, and cardamom powder; zero refined sugar.
+
+4. **Nut & Seed Nourishment Laddu** (`/shop/kas-nut-seed-nourishment`)
+   - Category: Nut & Seed Collection
+   - Price: ₹750 | Pack: 250 g (Fresh Daily Pack)
+   - Highlights: Prepared Fresh Daily with dates, almonds, walnuts, pumpkin seeds, sunflower seeds, sesame seeds, and ground flaxseed.
+
+5. **Dark Chocolate / Cocoa Ragi Laddu - Unique Recipe** (`/shop/kas-dark-chocolate-cocoa-ragi`)
+   - Category: Unique Recipe Collection
+   - Price: ₹750 | Pack: 250 g (Fresh Daily Pack)
+   - Highlights: Unique recipe prepared Fresh Daily with finger millet flour (ragi), desi ghee, dates, dark chocolate chips, almonds, cashews, cocoa powder, sea salt, and coffee powder.
+
+## Services & Ordering
+
+- **Online Storefront:** `/shop` and `/checkout` (Cart & Order Tracking at `/cart` and `/track`)
+- **Free Shipping:** Free dispatch on orders over ₹1,200 across India.
+- **Dietary Consultation:** Personalized nutrition and mindful eating consultations bookable at `/consult`.
+- **Customer Care:** +91 97739 00847 | `drafroz1@gmail.com`
+
+## Dietary & Medical Disclaimer
+
+All statements are intended for general dietary awareness and mindful nutrition education and are not intended to diagnose, treat, cure, or prevent any medical condition. Products contain tree nuts and dairy (pure desi cow ghee); individuals with allergies or specific medical considerations should consult their physician.

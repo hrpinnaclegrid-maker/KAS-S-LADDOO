@@ -66,6 +66,9 @@ export interface CustomerOrder {
   shippingFee: number;
   totalAmount: number;
   paymentMethod: "cod" | "upi";
+  paymentStatus?: "Pending" | "Paid";
+  razorpayOrderId?: string;
+  razorpayPaymentId?: string;
   orderNotes?: string;
   status: OrderStatus;
   statusHistory: {
@@ -88,6 +91,10 @@ export interface ConsultationBooking {
   preferredTime: string;
   notes: string;
   status: ConsultationStatus;
+  fee?: number;
+  paymentStatus?: "Pending" | "Paid";
+  razorpayOrderId?: string;
+  razorpayPaymentId?: string;
   createdAt: string;
 }
 
@@ -106,9 +113,74 @@ export interface AppUser {
 
 export type SafeUser = Omit<AppUser, "passwordHash">;
 
+export type BillType = "PI" | "BILL";
+export type BillStatus = "Draft" | "Sent" | "Paid" | "Cancelled";
+
+export interface BillLineItem {
+  productId?: string;
+  name: string;
+  weight?: string;
+  quantity: number;
+  unitPrice: number;
+  total: number;
+}
+
+export interface CustomerBill {
+  id: string;
+  billNumber: string;
+  billType: BillType;
+  status: BillStatus;
+  issueDate: string;
+  dueDate?: string;
+  customerName: string;
+  phone: string;
+  email?: string;
+  address: string;
+  city?: string;
+  pincode?: string;
+  gstin?: string;
+  items: BillLineItem[];
+  subtotal: number;
+  discount: number;
+  shippingFee: number;
+  taxPercent: number;
+  taxAmount: number;
+  totalAmount: number;
+  paymentMethod?: "upi" | "cod" | "bank_transfer" | "cash";
+  razorpayOrderId?: string;
+  razorpayPaymentId?: string;
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type ExpenseCategory =
+  | "Raw Materials"
+  | "Packaging"
+  | "Shipping & Delivery"
+  | "Kitchen & Utilities"
+  | "Marketing"
+  | "Staff & Labor"
+  | "Other";
+
+export interface BusinessExpense {
+  id: string;
+  title: string;
+  category: ExpenseCategory;
+  amount: number;
+  date: string;
+  paymentMethod?: "upi" | "cash" | "bank_transfer" | "card";
+  vendor?: string;
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface DatabaseSchema {
   products: LadduProduct[];
   orders: CustomerOrder[];
   consultations: ConsultationBooking[];
   users?: AppUser[];
+  bills?: CustomerBill[];
+  expenses?: BusinessExpense[];
 }

@@ -2,10 +2,9 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ShoppingBag, Check, Eye, Sparkles } from "lucide-react";
+import { ShoppingBag, Check, Eye } from "lucide-react";
 import { LadduProduct } from "@/types";
 import { useCart } from "@/context/CartContext";
-import confetti from "canvas-confetti";
 
 interface ProductCardProps {
   product: LadduProduct;
@@ -27,21 +26,9 @@ export default function ProductCard({
     e.preventDefault();
     e.stopPropagation();
 
-    if (!product.inStock) {
-      alert(`"${product.name}" is currently unavailable.`);
-      return;
-    }
-
     addToCart(product, 1);
-    try {
-      confetti({
-        particleCount: 30,
-        spread: 50,
-        origin: { y: 0.8 },
-        colors: ["#D4AF37", "#10B981", "#C28833", "#F59E0B"],
-      });
-    } catch {
-      // ignore
+    if (!product.inStock) {
+      return;
     }
 
     setIsAdded(true);
@@ -58,59 +45,32 @@ export default function ProductCard({
             alt={product.name}
             className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
             onError={() => {
-              setImgSrc("/products/kas-dryfruit-pista-walnut.jpg");
+              setImgSrc("/products/kas-dryfruit-almond-date.jpg");
             }}
           />
         </Link>
 
         {/* Top Badges */}
         <div className="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none">
-          <div className="flex items-center gap-1.5">
-            {/* Authentic Green Vegetarian Seal */}
-            <span
-              className="w-4 h-4 rounded-[3px] border border-emerald-600 flex items-center justify-center bg-white shadow-xs"
-              title="100% Vegetarian"
-              aria-label="100% Vegetarian"
-            >
-              <span className="w-2 h-2 rounded-full bg-emerald-600" />
-            </span>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-amber-950 bg-white/95 backdrop-blur-xs px-2.5 py-0.5 rounded-full shadow-xs">
-              {product.categoryLabel}
-            </span>
-          </div>
+          <span
+            className="w-4 h-4 rounded-[3px] border border-emerald-600 flex items-center justify-center bg-white shadow-xs"
+            title="100% Vegetarian"
+            aria-label="100% Vegetarian"
+          >
+            <span className="w-2 h-2 rounded-full bg-emerald-600" />
+          </span>
 
-          {/* Stock / Bestseller Badge */}
-          {product.badges.includes("Bestseller") ? (
-            <span className="text-[10px] font-bold bg-forest text-gold-300 px-2.5 py-0.5 rounded-full shadow-xs flex items-center gap-1">
-              <Sparkles className="w-2.5 h-2.5" />
-              <span>Bestseller</span>
-            </span>
-          ) : !product.inStock ? (
-            <span className="text-[10px] font-bold bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full border border-rose-200">
+          {/* Stock / Fresh Daily Badge */}
+          {!product.inStock ? (
+            <span className="text-[10px] font-semibold bg-rose-100 text-rose-700 px-2.5 py-0.5 rounded-md border border-rose-200">
               Out of Stock
             </span>
           ) : (
-            <span className="text-[10px] font-semibold bg-white/90 text-forest-700 backdrop-blur-xs px-2 py-0.5 rounded-full border border-forest-200/50">
+            <span className="text-[10px] font-semibold bg-white/95 text-forest-700 px-2.5 py-0.5 rounded-md border border-border-light shadow-2xs">
               Fresh Daily
             </span>
           )}
         </div>
-
-        {/* Chakra Pill (bottom right overlay on image) */}
-        {product.chakraTheme && (
-          <div className="absolute bottom-2.5 right-2.5 pointer-events-none">
-            <span
-              className="text-[10px] font-bold px-2 py-0.5 rounded-full backdrop-blur-sm border shadow-xs"
-              style={{
-                borderColor: product.chakraTheme.accentColor,
-                color: product.chakraTheme.accentColor,
-                backgroundColor: "rgba(255, 255, 255, 0.92)",
-              }}
-            >
-              {product.chakraTheme.chakraName.split(" ")[0]}
-            </span>
-          </div>
-        )}
 
         {/* Quick View Button on Hover */}
         {onQuickView && (
@@ -132,12 +92,10 @@ export default function ProductCard({
       {/* Product Content Details */}
       <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
         <div className="space-y-2">
-          {/* Weight & Rating */}
+          {/* Weight & Collection */}
           <div className="flex items-center justify-between text-[11px] text-ink-subtle">
             <span className="font-medium">{product.weight}</span>
-            <span className="font-semibold text-forest-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">
-              100% Desi Cow Ghee
-            </span>
+            <span className="font-medium text-ink-muted">{product.categoryLabel}</span>
           </div>
 
           {/* Title & Tagline */}
@@ -174,7 +132,7 @@ export default function ProductCard({
         <div className="pt-3 border-t border-border-light flex items-center justify-between gap-2">
           <div>
             <span className="text-[10px] text-ink-subtle block uppercase tracking-wider font-semibold">
-              Handmade Batch
+              Fresh Daily • 250 g
             </span>
             <div className="flex items-baseline gap-1.5">
               <span className="font-serif font-bold text-2xl text-ink-dark">

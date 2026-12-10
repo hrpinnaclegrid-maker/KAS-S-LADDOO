@@ -13,7 +13,7 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { clientName, phone, email, topic, preferredDate, preferredTime, notes } = body;
+    const { clientName, phone, email, topic, preferredDate, preferredTime, notes, fee, paymentStatus, razorpayOrderId, razorpayPaymentId } = body;
 
     if (!clientName || !phone || !topic || !preferredDate) {
       return NextResponse.json(
@@ -29,7 +29,11 @@ export async function POST(request: Request) {
       topic,
       preferredDate,
       preferredTime: preferredTime || "Morning (10:00 AM - 12:00 PM)",
-      notes: notes || ""
+      notes: notes || "",
+      fee: fee ? Number(fee) : undefined,
+      paymentStatus: paymentStatus || (razorpayPaymentId ? "Paid" : "Pending"),
+      razorpayOrderId: razorpayOrderId || undefined,
+      razorpayPaymentId: razorpayPaymentId || undefined,
     });
 
     return NextResponse.json({ success: true, consultation: booking }, { status: 201 });

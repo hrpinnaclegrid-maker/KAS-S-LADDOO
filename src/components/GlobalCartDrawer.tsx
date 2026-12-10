@@ -130,7 +130,7 @@ export default function GlobalCartDrawer() {
                       alt={item.product.name}
                       className="w-full h-full object-cover"
                       onError={(e) => {
-                        e.currentTarget.src = "/products/kas-dryfruit-pista-walnut.jpg";
+                        e.currentTarget.src = "/products/kas-dryfruit-almond-date.jpg";
                       }}
                     />
                   </div>

@@ -28,7 +28,7 @@ export default function GenerationalNutrition({ products, onSelectProduct }: Gen
         "Can help introduce children to traditional foods and a wider variety of snack choices.",
         "Offers families an opportunity to build enjoyable, healthier snacking routines."
       ],
-      recommendedIds: ["kas-dryfruit-almond-date", "kas-millet-jowar-cardamom"]
+      recommendedIds: ["kas-royal-date-almond-pistachio", "kas-dark-chocolate-cocoa-ragi", "kas-coconut-cashew-date"]
     },
     "young-adults": {
       id: "young-adults",
@@ -45,7 +45,7 @@ export default function GenerationalNutrition({ products, onSelectProduct }: Gen
         "Can complement a balanced eating pattern alongside vegetables, fruits, whole grains, and protein-rich foods.",
         "Supports a mindful approach to food as part of an overall healthy lifestyle."
       ],
-      recommendedIds: ["kas-dryfruit-pista-walnut", "kas-specialty-seven-seed"]
+      recommendedIds: ["kas-royal-date-almond-pistachio", "kas-nut-seed-nourishment"]
     },
     women: {
       id: "women",
@@ -62,7 +62,7 @@ export default function GenerationalNutrition({ products, onSelectProduct }: Gen
         "Can complement varied dietary needs across adulthood and different life stages.",
         "Pregnancy, breastfeeding, menstruation, and menopause may involve individual nutritional needs that require tailored advice."
       ],
-      recommendedIds: ["kas-millet-ragi-gond", "kas-dryfruit-cashew-anjeer", "kas-specialty-seven-seed"]
+      recommendedIds: ["kas-anjeer-walnut-almond", "kas-nut-seed-nourishment", "kas-coconut-cashew-date"]
     },
     men: {
       id: "men",
@@ -79,7 +79,7 @@ export default function GenerationalNutrition({ products, onSelectProduct }: Gen
         "Can be part of a heart-conscious eating pattern when used in place of some less nutritious snack options.",
         "Works best alongside balanced meals, physical activity, adequate sleep, and hydration."
       ],
-      recommendedIds: ["kas-dryfruit-almond-date", "kas-millet-bajra-til", "kas-specialty-seven-seed"]
+      recommendedIds: ["kas-royal-date-almond-pistachio", "kas-nut-seed-nourishment", "kas-dark-chocolate-cocoa-ragi"]
     },
     "older-adults": {
       id: "older-adults",
@@ -96,7 +96,7 @@ export default function GenerationalNutrition({ products, onSelectProduct }: Gen
         "Can offer an enjoyable traditional snack when texture and ingredients suit individual needs.",
         "Portions and ingredients may need adjustment for dental difficulties, swallowing concerns, diabetes, allergies, or other dietary restrictions."
       ],
-      recommendedIds: ["kas-specialty-besan-methi", "kas-dryfruit-cashew-anjeer", "kas-millet-ragi-gond"]
+      recommendedIds: ["kas-anjeer-walnut-almond", "kas-coconut-cashew-date", "kas-nut-seed-nourishment"]
     }
   };
 

@@ -66,7 +66,7 @@ export default function ProductDetailModal({
               alt={product.name}
               className="w-full h-full object-cover"
               onError={(e) => {
-                e.currentTarget.src = "/products/kas-dryfruit-pista-walnut.jpg";
+                e.currentTarget.src = "/products/kas-dryfruit-almond-date.jpg";
               }}
             />
             <span className="absolute bottom-2.5 left-2.5 text-[10px] font-bold bg-ink-dark/85 backdrop-blur-sm text-gold-200 px-2.5 py-0.5 rounded-full">

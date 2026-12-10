@@ -12,6 +12,10 @@
   --color-ink-muted: #7c6a53;
   --color-ink-subtle: #8c7a65;
   --color-gold: #c28833;
+  --color-gold-50: #fefce8;
+  --color-gold-200: #fde68a;
+  --color-gold-300: #fcd34d;
+  --color-gold-400: #fbbf24;
   --color-gold-500: #d4a03c;
   --color-gold-600: #c28833;
   --color-gold-700: #92400e;
@@ -436,15 +440,17 @@ p + p {
   color: var(--color-ink-subtle);
 }
 
-/* Links */
-a {
-  color: var(--color-gold-dark);
-  text-decoration: none;
-  transition: color var(--transition-fast);
-}
+/* Links (in @layer base so Tailwind text-* utilities always take precedence) */
+@layer base {
+  a {
+    color: var(--color-gold-dark);
+    text-decoration: none;
+    transition: color var(--transition-fast);
+  }
 
-a:hover {
-  color: var(--color-gold-deep);
+  a:hover {
+    color: var(--color-gold-deep);
+  }
 }
 
 /* Link underline animation - Refined */

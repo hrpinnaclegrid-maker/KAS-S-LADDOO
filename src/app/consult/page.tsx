@@ -16,9 +16,13 @@ import {
   User,
   Phone,
   Mail,
+  CreditCard,
 } from "lucide-react";
 import { ConsultationBooking } from "@/types";
+import { openRazorpayCheckout } from "@/lib/razorpay";
 import { Container, Section, SectionHeader, Button, Input, Textarea, Card, Badge } from "@/components/ui";
+
+const CONSULTATION_FEE = Number(process.env.NEXT_PUBLIC_CONSULTATION_FEE || 999);
 
 const topics = [
   {
@@ -81,7 +85,29 @@ export default function ConsultPage() {
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [paymentMode, setPaymentMode] = useState<"razorpay" | "later">("razorpay");
   const [confirmedBooking, setConfirmedBooking] = useState<ConsultationBooking | null>(null);
+
+  const saveConsultationBooking = async (paymentMeta?: { razorpayOrderId: string; razorpayPaymentId: string }) => {
+    const res = await fetch("/api/consultations", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ...formData,
+        fee: CONSULTATION_FEE,
+        paymentStatus: paymentMeta ? "Paid" : "Pending",
+        razorpayOrderId: paymentMeta?.razorpayOrderId,
+        razorpayPaymentId: paymentMeta?.razorpayPaymentId,
+      }),
+    });
+
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      throw new Error(data.error || "Failed to schedule consultation.");
+    }
+
+    setConfirmedBooking(data.consultation);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -95,21 +121,44 @@ export default function ConsultPage() {
     setLoading(true);
 
     try {
-      const res = await fetch("/api/consultations", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
-
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        throw new Error(data.error || "Failed to schedule consultation.");
+      if (paymentMode === "razorpay") {
+        await openRazorpayCheckout({
+          amount: CONSULTATION_FEE,
+          receipt: `cons_${Date.now()}`,
+          description: `1-on-1 Consultation: ${formData.topic}`,
+          prefill: {
+            name: formData.clientName.trim(),
+            email: formData.email.trim() || undefined,
+            contact: formData.phone.trim(),
+          },
+          notes: {
+            preferredDate: formData.preferredDate,
+            preferredTime: formData.preferredTime,
+          },
+          onSuccess: async (paymentMeta) => {
+            try {
+              await saveConsultationBooking(paymentMeta);
+            } catch (err: any) {
+              setError(err.message || "Payment succeeded, but booking failed. Please contact support.");
+            } finally {
+              setLoading(false);
+            }
+          },
+          onError: (msg) => {
+            setError(msg);
+            setLoading(false);
+          },
+          onDismiss: () => {
+            setLoading(false);
+          },
+        });
+        return;
       }
 
-      setConfirmedBooking(data.consultation);
+      await saveConsultationBooking();
+      setLoading(false);
     } catch (err: any) {
       setError(err.message || "An unexpected error occurred. Please try again.");
-    } finally {
       setLoading(false);
     }
   };
@@ -135,7 +184,14 @@ export default function ConsultPage() {
           label="1-on-1 Guidance"
           icon={<HeartHandshake className="w-5 h-5 text-gold-600" />}
           title="Book Consultation with Dr. Afroz"
-          description="Schedule a personalized 1-on-1 session with <strong>Dr. Khan Afroz Shams</strong> (Ph.D. Organizational Psychology, MAHRM, Certified Nutritional Counsellor) bridging nutritional psychology, workplace wellness, and mindful family habits."
+          description={
+            <>
+              Schedule a personalized 1-on-1 session with{" "}
+              <strong className="text-ink-dark">Dr. Khan Afroz Shams</strong> (Ph.D. Organizational
+              Psychology, MAHRM, Certified Nutritional Counsellor) bridging nutritional psychology,
+              workplace wellness, and mindful family habits.
+            </>
+          }
           align="center"
         />
 
@@ -299,8 +355,56 @@ export default function ConsultPage() {
               />
             </Card>
 
-            {/* Submit Button */}
-            <div className="pt-4 border-t border-border-light space-y-3">
+            {/* Payment Option & Submit Button */}
+            <div className="pt-4 border-t border-border-light space-y-4">
+              <div className="space-y-2.5">
+                <span className="text-xs font-bold uppercase tracking-wider text-ink-dark flex items-center gap-1.5">
+                  <CreditCard className="w-4 h-4 text-gold-600" />
+                  Consultation Fee &amp; Payment (₹{CONSULTATION_FEE})
+                </span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <label
+                    className={`p-3.5 rounded-xl border flex items-center gap-2.5 cursor-pointer transition-all ${
+                      paymentMode === "razorpay"
+                        ? "border-gold-500 bg-amber-50/70 font-bold text-ink-dark"
+                        : "border-border-mid bg-surface-warm text-ink-muted"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="consultPayment"
+                      checked={paymentMode === "razorpay"}
+                      onChange={() => setPaymentMode("razorpay")}
+                      className="accent-gold-600"
+                    />
+                    <div>
+                      <div>Pay ₹{CONSULTATION_FEE} Online (Razorpay)</div>
+                      <span className="text-[10px] font-normal text-ink-muted">UPI, Cards &amp; Netbanking</span>
+                    </div>
+                  </label>
+
+                  <label
+                    className={`p-3.5 rounded-xl border flex items-center gap-2.5 cursor-pointer transition-all ${
+                      paymentMode === "later"
+                        ? "border-gold-500 bg-amber-50/70 font-bold text-ink-dark"
+                        : "border-border-mid bg-surface-warm text-ink-muted"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="consultPayment"
+                      checked={paymentMode === "later"}
+                      onChange={() => setPaymentMode("later")}
+                      className="accent-gold-600"
+                    />
+                    <div>
+                      <div>Request Callback / Pay Later</div>
+                      <span className="text-[10px] font-normal text-ink-muted">Confirm slot with Dr. KAS team</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
               <div className="flex items-center gap-1.5 text-xs text-ink-muted">
                 <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" aria-hidden="true" />
                 <span>Strictly Confidential Consultation</span>
@@ -314,7 +418,11 @@ export default function ConsultPage() {
                 fullWidth={true}
                 className="w-full"
               >
-                {loading ? "Booking Session..." : "Schedule Appointment"}
+                {loading
+                  ? "Processing..."
+                  : paymentMode === "razorpay"
+                  ? `Pay ₹${CONSULTATION_FEE} & Schedule Appointment`
+                  : "Schedule Appointment"}
               </Button>
             </div>
           </form>

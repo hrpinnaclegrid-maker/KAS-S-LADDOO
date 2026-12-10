@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Star, ShieldCheck, Sparkles, CheckCircle2 } from "lucide-react";
+import { Star, CheckCircle2 } from "lucide-react";
 
 export default function CustomerReviews() {
   const reviews = [
@@ -9,7 +9,7 @@ export default function CustomerReviews() {
       name: "Dr. Ananya Sen",
       location: "Bengaluru",
       rating: 5,
-      product: "Royal Nut Delight (Mamra Almond & Date)",
+      product: "Royal Date, Almond & Pistachio Laddu",
       comment:
         "As a pediatrician and working mother, getting my 8-year-old to eat healthy snacks was an uphill battle. Dr. KAS’s almond date laddus are an absolute breakthrough! Completely replaced processed biscuits at 4 PM tea time.",
       verified: true
@@ -18,25 +18,25 @@ export default function CustomerReviews() {
       name: "Rohan & Shalini Varma",
       location: "Gurugram",
       rating: 5,
-      product: "Signature Chakra Harmony Gift Box",
+      product: "Nut & Seed Nourishment Laddu",
       comment:
-        "Ordered 20 gift boxes for family celebrations and corporate partners. The presentation sleeve is pure luxury, and the taste is nostalgic yet refined. You can genuinely taste the fresh desi cow ghee in every bite.",
+        "Ordered boxes for family celebrations and gifting. The presentation is pure luxury, and the taste is nostalgic yet refined. Prepared fresh daily with honest ingredients in every bite.",
       verified: true
     },
     {
       name: "Meenakshi Iyer",
       location: "Chennai",
       rating: 5,
-      product: "Sprouted Ragi & Babool Gond Strength Laddu",
+      product: "Dark Chocolate / Cocoa Ragi Laddu - Unique Recipe",
       comment:
-        "Postpartum recovery required good joint and bone care. The combination of sprouted ragi and babool gond is deeply strengthening, not overwhelmingly heavy, and gave me sustained energy during nursing without sugar crashes.",
+        "We wanted a wholesome alternative to processed chocolate treats. The combination of finger millet (ragi) and dark chocolate is deeply satisfying and prepared fresh daily without refined sugar.",
       verified: true
     },
     {
       name: "Captain Devendra Kapoor",
       location: "Mumbai",
       rating: 5,
-      product: "Kashmiri Walnut & Pistachio Vitality",
+      product: "Anjeer, Walnut & Almond Laddu",
       comment:
         "Clean, sustained cognitive energy before long commercial flights. Knowing Dr. Afroz's pedigree in aviation operations and nutritional counselling gives complete confidence in the food safety and precision of these recipes.",
       verified: true
@@ -47,12 +47,11 @@ export default function CustomerReviews() {
     <section className="py-16 bg-cream-warm border-y border-border-light">
       <div className="container-custom space-y-10">
         <div className="text-center max-w-2xl mx-auto space-y-2">
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-gold-700 bg-amber-100/80 px-3.5 py-1 rounded-full border border-amber-300/40">
-            <Sparkles className="w-3.5 h-3.5 text-gold-600" />
-            <span>Community Love &amp; Experiences</span>
-          </div>
+          <span className="text-[11px] font-bold uppercase tracking-widest text-gold-700">
+            Customer Feedback
+          </span>
           <h3 className="text-3xl sm:text-4xl font-serif font-bold text-ink-dark">
-            Loved by Mindful Families Across India
+            Trusted by Families Across India
           </h3>
           <p className="text-xs sm:text-sm text-ink-muted leading-relaxed">
             Real feedback from parents, doctors, and wellness enthusiasts enjoying authentic handmade nourishment.

@@ -94,27 +94,29 @@ function ProductDetailContent() {
                     alt={product.name}
                     className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
                     onError={(e) => {
-                      e.currentTarget.src = "/products/kas-dryfruit-pista-walnut.jpg";
+                      e.currentTarget.src = "/products/kas-dryfruit-almond-date.jpg";
                     }}
                   />
 
                   {/* Tag Overlays */}
-                  <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
-                    <Badge variant="primary" size="sm" className="bg-ink-dark/80 text-gold-300 border-gold-500/20" dot dotColor="#F59E0B">
-                      <Sparkles className="w-3 h-3" aria-hidden="true" />
-                      100% Desi Cow Ghee
-                    </Badge>
+                  <div className="absolute top-3 left-3 flex flex-wrap gap-1.5 z-10">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-white/95 text-[#1C3D2B] border border-[#E5DAC6] shadow-xs">
+                      <span className="w-2.5 h-2.5 rounded-[2px] border border-emerald-600 flex items-center justify-center bg-white shrink-0" aria-hidden="true">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                      </span>
+                      100% Vegetarian
+                    </span>
                     {product.badges[0] && (
-                      <Badge variant="success" size="sm" className="bg-emerald-900/80 text-emerald-300 border-emerald-500/20">
+                      <span className="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold bg-[#1C3D2B] text-white shadow-xs">
                         {product.badges[0]}
-                      </Badge>
+                      </span>
                     )}
                   </div>
 
                   <div className="absolute bottom-3 right-3 z-10">
-                    <Badge variant="neutral" size="sm" className="bg-white/90 text-ink-dark border-border-light">
-                      Handmade in Small Batches
-                    </Badge>
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold bg-white/95 text-ink-dark border border-border-light shadow-xs">
+                      Prepared Fresh Daily
+                    </span>
                   </div>
                 </div>
 
@@ -136,7 +138,7 @@ function ProductDetailContent() {
                 <div className="grid grid-cols-3 gap-2 pt-2 border-t border-border-light text-xs">
                   <div className="bg-white p-2.5 rounded-xl border border-border-light shadow-xs">
                     <span className="text-[9px] text-ink-subtle uppercase font-bold block">Weight</span>
-                    <span className="font-semibold text-ink-dark text-xs">{product.weight || "400g (10-12)"}</span>
+                    <span className="font-semibold text-ink-dark text-xs">{product.weight || "250 g (Fresh Daily)"}</span>
                   </div>
                   <div className="bg-white p-2.5 rounded-xl border border-border-light shadow-xs">
                     <span className="text-[9px] text-ink-subtle uppercase font-bold block">Ghee</span>

@@ -15,11 +15,11 @@ export default function InteractiveTasteMatcher() {
   const [added, setAdded] = useState(false);
 
   const goals = [
-    { id: "energy", label: "⚡ Sustained Daily Energy", desc: "For busy workdays & active vitality", tag: "Natural Energy" },
-    { id: "brain", label: "🧠 Focus & Mental Clarity", desc: "Omega-3 rich nuts for cognitive flow", tag: "Brain Fuel" },
-    { id: "bones", label: "🦴 Bone & Joint Strength", desc: "Sprouted ragi & traditional babool gond", tag: "High Calcium" },
-    { id: "digestion", label: "🌿 Light & Easy Digestion", desc: "Gentle spices, fiber & soothing seeds", tag: "Gentle Gut" },
-    { id: "superseeds", label: "✨ Superseed Micronutrients", desc: "Zinc, magnesium & pure botanical balance", tag: "Micronutrients" }
+    { id: "energy", label: "⚡ Sustained Daily Energy", desc: "Dates, almonds & pistachios", tag: "Natural Energy" },
+    { id: "fiber", label: "🌰 Fig & Walnut Vitality", desc: "Sun-dried Anjeer, walnuts & almonds", tag: "High Fiber" },
+    { id: "comfort", label: "🥥 Coconut & Cashew Comfort", desc: "Creamy cashews, coconut & dates", tag: "Gentle & Light" },
+    { id: "superseeds", label: "🌻 Nut & Seed Nourishment", desc: "Pumpkin, sunflower, sesame & flax", tag: "Micronutrients" },
+    { id: "chocolate", label: "🍫 Dark Chocolate / Cocoa Ragi", desc: "Unique recipe with finger millet", tag: "Unique Recipe" }
   ];
 
   const sweeteners = [
@@ -30,19 +30,11 @@ export default function InteractiveTasteMatcher() {
 
   // Auto calculate whenever selection changes - use useMemo for derived state
   const matchedProductId = React.useMemo(() => {
-    let resultId = "kas-dryfruit-almond-date";
-    if (selectedGoal === "brain") {
-      resultId = "kas-dryfruit-pista-walnut";
-    } else if (selectedGoal === "bones") {
-      resultId = "kas-millet-ragi-gond";
-    } else if (selectedGoal === "digestion") {
-      resultId = selectedSweetener === "zero-sugar" ? "kas-dryfruit-cashew-anjeer" : "kas-specialty-besan-methi";
-    } else if (selectedGoal === "superseeds") {
-      resultId = "kas-specialty-seven-seed";
-    } else {
-      resultId = selectedSweetener === "organic-gur" ? "kas-millet-bajra-til" : "kas-dryfruit-almond-date";
-    }
-    return resultId;
+    if (selectedGoal === "fiber") return "kas-anjeer-walnut-almond";
+    if (selectedGoal === "comfort") return "kas-coconut-cashew-date";
+    if (selectedGoal === "superseeds") return "kas-nut-seed-nourishment";
+    if (selectedGoal === "chocolate") return "kas-dark-chocolate-cocoa-ragi";
+    return "kas-royal-date-almond-pistachio";
   }, [selectedGoal, selectedSweetener]);
 
   const matchedProduct = initialProducts.find((p) => p.id === matchedProductId) || initialProducts[0];

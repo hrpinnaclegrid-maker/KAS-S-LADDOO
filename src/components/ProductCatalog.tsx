@@ -21,12 +21,10 @@ export default function ProductCatalog({
   const [addedId, setAddedId] = useState<string | null>(null);
 
   const categories = [
-    { id: "all", label: "All Collections" },
+    { id: "all", label: "All 5 Varieties" },
     { id: "dry-fruits", label: "Dry Fruits Laddus" },
-    { id: "millets", label: "Millet & Grain Laddus" },
-    { id: "specialty", label: "Specialty Wellness Laddus" },
-    { id: "seasonal", label: "Seasonal Nutrition Bites" },
-    { id: "gift-boxes", label: "Chakra Gift Boxes" }
+    { id: "specialty", label: "Nut & Seed Collection" },
+    { id: "millets", label: "Unique Recipe (Ragi)" }
   ];
 
   const audienceFilters = [
@@ -172,7 +170,7 @@ export default function ProductCatalog({
                       alt={product.name}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
                       onError={(e) => {
-                        e.currentTarget.src = "/products/kas-dryfruit-pista-walnut.jpg";
+                        e.currentTarget.src = "/products/kas-dryfruit-almond-date.jpg";
                       }}
                     />
                     <div className="absolute top-3 left-3 flex gap-1.5">

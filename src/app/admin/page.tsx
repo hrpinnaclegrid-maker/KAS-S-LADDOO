@@ -31,6 +31,12 @@ import {
   LogOut,
   IndianRupee,
   ShoppingBag,
+  Receipt,
+  PieChart,
+  Download,
+  TrendingUp,
+  TrendingDown,
+  ExternalLink,
 } from "lucide-react";
 import {
   CustomerOrder,
@@ -41,9 +47,14 @@ import {
   SafeUser,
   UserRole,
   ProductCategory,
+  CustomerBill,
+  BusinessExpense,
 } from "@/types";
 import { initialProducts } from "@/data/initialData";
+import { downloadCsv } from "@/lib/csv";
 import { Container, Button, Card, Badge, Input } from "@/components/ui";
+import BillsTab from "@/components/admin/BillsTab";
+import SalesRevenueTab from "@/components/admin/SalesRevenueTab";
 
 export default function AdminPage() {
   // Session & Authentication
@@ -57,11 +68,13 @@ export default function AdminPage() {
   const [isLoggingIn, setIsLoggingIn] = useState(false);
 
   // Tab & Data State
-  const [activeTab, setActiveTab] = useState<"orders" | "packing" | "consultations" | "inventory" | "users">("orders");
+  const [activeTab, setActiveTab] = useState<"orders" | "packing" | "consultations" | "inventory" | "bills" | "finance" | "users">("orders");
   const [orders, setOrders] = useState<CustomerOrder[]>([]);
   const [consultations, setConsultations] = useState<ConsultationBooking[]>([]);
   const [products, setProducts] = useState<LadduProduct[]>(initialProducts);
   const [usersList, setUsersList] = useState<SafeUser[]>([]);
+  const [bills, setBills] = useState<CustomerBill[]>([]);
+  const [expenses, setExpenses] = useState<BusinessExpense[]>([]);
   const [loading, setLoading] = useState(false);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
@@ -76,8 +89,8 @@ export default function AdminPage() {
   const [productForm, setProductForm] = useState({
     name: "",
     hindiName: "",
-    price: 450,
-    weight: "400g (Box of 10-12 laddus)",
+    price: 750,
+    weight: "250 g (Fresh Daily Pack)",
     category: "dry-fruits" as ProductCategory,
     categoryLabel: "Dry Fruits Collection",
     tagline: "",
@@ -138,6 +151,8 @@ export default function AdminPage() {
         fetches.push(fetch("/api/consultations"));
         fetches.push(fetch("/api/products"));
         fetches.push(fetch("/api/users"));
+        fetches.push(fetch("/api/bills"));
+        fetches.push(fetch("/api/expenses"));
       }
 
       const results = await Promise.all(fetches);
@@ -156,6 +171,14 @@ export default function AdminPage() {
         if (results[3]) {
           const uData = await results[3].json();
           if (uData.success) setUsersList(uData.users || []);
+        }
+        if (results[4]) {
+          const bData = await results[4].json();
+          if (bData.success) setBills(bData.bills || []);
+        }
+        if (results[5]) {
+          const eData = await results[5].json();
+          if (eData.success) setExpenses(eData.expenses || []);
         }
       }
     } catch (err) {
@@ -245,6 +268,29 @@ export default function AdminPage() {
     }
   };
 
+  // Delete Order (Admin only)
+  const handleDeleteOrder = async (order: CustomerOrder) => {
+    if (!window.confirm(`Are you sure you want to permanently delete order "${order.id}" (${order.customerName})?`)) {
+      return;
+    }
+    setUpdatingId(order.id);
+    try {
+      const res = await fetch(`/api/orders/${encodeURIComponent(order.id)}`, {
+        method: "DELETE",
+      });
+      const data = await res.json();
+      if (data.success) {
+        setOrders((prev) => prev.filter((o) => o.id !== order.id));
+      } else {
+        alert(data.error || "Failed to delete order");
+      }
+    } catch (err: any) {
+      alert(err.message || "Error deleting order");
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
   // Update Consultation Status (Admin only)
   const handleUpdateConsultationStatus = async (consultationId: string, newStatus: ConsultationStatus) => {
     setUpdatingId(consultationId);
@@ -273,7 +319,7 @@ export default function AdminPage() {
         name: product.name,
         hindiName: product.hindiName || "",
         price: product.price,
-        weight: product.weight || "400g",
+        weight: product.weight || "250 g (Fresh Daily Pack)",
         category: product.category,
         categoryLabel: product.categoryLabel,
         tagline: product.tagline || "",
@@ -288,8 +334,8 @@ export default function AdminPage() {
       setProductForm({
         name: "",
         hindiName: "",
-        price: 450,
-        weight: "400g (Box of 10-12 laddus)",
+        price: 750,
+        weight: "250 g (Fresh Daily Pack)",
         category: "dry-fruits",
         categoryLabel: "Dry Fruits Collection",
         tagline: "",
@@ -547,9 +593,36 @@ export default function AdminPage() {
     return true;
   });
 
-  const totalRevenue = orders.reduce((sum, o) => sum + (o.totalAmount || 0), 0);
+  const ordersRevenue = orders
+    .filter((o) => o.status !== "Cancelled")
+    .reduce((sum, o) => sum + (o.totalAmount || 0), 0);
+  const paidBillsRevenue = bills
+    .filter((b) => b.status === "Paid")
+    .reduce((sum, b) => sum + (b.totalAmount || 0), 0);
+  const totalRevenue = ordersRevenue + paidBillsRevenue;
+  const totalExpensesAmt = expenses.reduce((sum, e) => sum + (e.amount || 0), 0);
+  const netProfitAmt = totalRevenue - totalExpensesAmt;
+  const pendingBillsCount = bills.filter((b) => b.status === "Draft" || b.status === "Sent").length;
   const pendingOrders = orders.filter((o) => o.status === "Received" || o.status === "Preparing").length;
   const pendingConsultations = consultations.filter((c) => c.status === "Pending Review").length;
+
+  const handleExportOrdersCsv = () => {
+    downloadCsv(
+      `kas-orders-${new Date().toISOString().slice(0, 10)}.csv`,
+      ["Order ID", "Date", "Customer", "Phone", "City", "Items", "Total (INR)", "Payment", "Status"],
+      filteredOrders.map((o) => [
+        o.id,
+        o.createdAt.slice(0, 10),
+        o.customerName,
+        o.phone,
+        o.city,
+        o.items.map((i) => `${i.productName} x${i.quantity}`).join("; "),
+        o.totalAmount,
+        o.paymentMethod.toUpperCase(),
+        o.status,
+      ])
+    );
+  };
 
   // -------------------------------------------------------------
   // VIEW 1: LOADING SESSION
@@ -929,123 +1002,277 @@ export default function AdminPage() {
   }
 
   // -------------------------------------------------------------
-  // VIEW 4: ADMIN PORTAL (FULL CRUD, PRICES, ORDERS, CONSULTATIONS, USERS, PASSWORDS)
+  // VIEW 4: ADMIN PORTAL (EXECUTIVE SAAS APP SHELL)
   // -------------------------------------------------------------
+  const navGroups: {
+    label: string;
+    items: { id: typeof activeTab; label: string; icon: React.ComponentType<{ className?: string }>; badge?: number }[];
+  }[] = [
+    {
+      label: "Operations",
+      items: [
+        { id: "orders", label: "Orders", icon: Package, badge: orders.length },
+        { id: "packing", label: "Packing Station", icon: ClipboardList, badge: pendingOrders },
+        { id: "consultations", label: "Consultations", icon: Calendar, badge: consultations.length },
+      ],
+    },
+    {
+      label: "Billing & Finance",
+      items: [
+        { id: "bills", label: "PI & Bills", icon: Receipt, badge: bills.length },
+        { id: "finance", label: "Sales, Expenses & P&L", icon: PieChart },
+      ],
+    },
+    {
+      label: "Catalog & System",
+      items: [
+        { id: "inventory", label: "Products & Pricing", icon: Layers, badge: products.length },
+        { id: "users", label: "User Access", icon: Users, badge: usersList.length },
+      ],
+    },
+  ];
+
+  const tabMeta: Record<typeof activeTab, { title: string; subtitle: string }> = {
+    orders: { title: "Customer Orders", subtitle: "Track, filter, and update storefront orders in real time" },
+    packing: { title: "Kitchen Packing Station", subtitle: "Active orders awaiting preparation and dispatch" },
+    consultations: { title: "Nutritional Consultations", subtitle: "Manage client consultation requests and scheduling" },
+    bills: { title: "PI & Bill Generator", subtitle: "Create, save, convert, print, edit, and delete Proforma Invoices & Bills" },
+    finance: { title: "Sales Revenue, Expenses & P&L", subtitle: "Live profit & loss statement, expense ledger, and sales analytics" },
+    inventory: { title: "Products & Pricing", subtitle: "Manage your 5 Fresh Daily varieties, pricing, and stock status" },
+    users: { title: "User Access & Passwords", subtitle: "Manage admin and kitchen staff credentials" },
+  };
+
   return (
-    <div className="min-h-screen bg-cream py-8 sm:py-12">
-      <Container>
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border-light pb-6">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-xs font-bold text-emerald-700 uppercase tracking-widest">Database Live Management</span>
+    <div className="min-h-screen bg-[#F4F5F1] flex flex-col lg:flex-row">
+      {/* LEFT SIDEBAR (Desktop) */}
+      <aside className="hidden lg:flex lg:w-64 xl:w-72 bg-[#10261B] text-[#FAF5EB] flex-col justify-between shrink-0 sticky top-0 h-screen border-r border-[#1F4230] print:hidden">
+        <div className="p-5 space-y-6 overflow-y-auto">
+          {/* Brand */}
+          <div className="flex items-center gap-3 pb-4 border-b border-[#1F4230]">
+            <div className="w-10 h-10 rounded-xl overflow-hidden bg-[#FAF5EB] border border-gold-400/50 shrink-0">
+              <img src="/kas-logo.jpg" alt="KAS" className="w-full h-full object-cover scale-125" />
             </div>
-            <h1 className="text-2xl sm:text-3xl font-serif font-bold text-ink-dark">Dr. KAS Kitchen &amp; Admin Suite</h1>
-            <p className="text-xs font-semibold text-ink-muted mt-0.5">
-              Logged in as <strong>{currentUser.name}</strong> ({currentUser.username}) &bull; Full Administrator Privileges
-            </p>
+            <div className="min-w-0">
+              <div className="font-serif font-bold text-base text-white truncate">Dr. KAS Admin</div>
+              <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                <span>Live DB Connected</span>
+              </div>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
-            <Button variant="ghost" size="sm" onClick={loadData} disabled={loading} leftIcon={<RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />}>
-              Refresh
-            </Button>
-            <Link href="/">
-              <Button variant="secondary" size="sm">
-                <ArrowLeft className="w-3.5 h-3.5" />
-                Storefront
-              </Button>
+          {/* Grouped Navigation */}
+          <nav className="space-y-5" aria-label="Admin Navigation">
+            {navGroups.map((group) => (
+              <div key={group.label} className="space-y-1.5">
+                <div className="px-3 text-[10px] font-bold uppercase tracking-widest text-[#8AA896]">
+                  {group.label}
+                </div>
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => setActiveTab(item.id)}
+                      className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${
+                        isActive
+                          ? "bg-[#C28833] text-white shadow-md"
+                          : "text-[#D7E4DC] hover:bg-[#193828] hover:text-white"
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5 truncate">
+                        <Icon className="w-4 h-4 shrink-0" />
+                        <span className="truncate">{item.label}</span>
+                      </span>
+                      {"badge" in item && typeof item.badge === "number" && (
+                        <span
+                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                            isActive ? "bg-white/20 text-white" : "bg-[#193828] text-gold-300"
+                          }`}
+                        >
+                          {item.badge}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+          </nav>
+        </div>
+
+        {/* Sidebar Footer: User & Storefront */}
+        <div className="p-4 border-t border-[#1F4230] space-y-3 bg-[#0C1D14]">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-full bg-[#C28833]/20 border border-[#C28833]/50 flex items-center justify-center text-gold-300 font-bold text-xs shrink-0">
+              {currentUser.name.charAt(0).toUpperCase()}
+            </div>
+            <div className="min-w-0">
+              <div className="text-xs font-bold text-white truncate">{currentUser.name}</div>
+              <div className="text-[10px] text-[#8AA896] truncate">@{currentUser.username} &bull; Admin</div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2">
+            <Link
+              href="/"
+              className="flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[#193828] hover:bg-[#234C37] text-[#E5EFE8] text-[11px] font-semibold transition-colors"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+              <span>Storefront</span>
             </Link>
             <button
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-3 py-2 rounded-xl transition-colors"
+              className="flex items-center justify-center gap-1.5 py-2 rounded-lg bg-rose-950/60 hover:bg-rose-900/80 text-rose-200 border border-rose-800/50 text-[11px] font-semibold transition-colors"
             >
               <LogOut className="w-3.5 h-3.5" />
-              Sign Out
+              <span>Sign Out</span>
             </button>
           </div>
         </div>
+      </aside>
 
-        {/* Real-time Stats */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
-          <Card variant="default" padding="md" className="space-y-1">
-            <span className="text-[10px] font-bold uppercase text-ink-muted">Total Store Revenue</span>
-            <div className="text-2xl font-serif font-bold text-gold-600">₹{totalRevenue.toLocaleString("en-IN")}</div>
-            <span className="text-[10px] text-emerald-700 font-semibold">{orders.length} Total Orders</span>
-          </Card>
+      {/* MAIN WORKSPACE */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Top Executive Bar */}
+        <header className="bg-white border-b border-border-light px-4 sm:px-6 lg:px-8 py-4 sticky top-0 z-30 print:hidden">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 className="text-xl sm:text-2xl font-serif font-bold text-ink-dark">
+                {tabMeta[activeTab].title}
+              </h1>
+              <p className="text-xs text-ink-muted">{tabMeta[activeTab].subtitle}</p>
+            </div>
 
-          <Card variant="default" padding="md" className="space-y-1">
-            <span className="text-[10px] font-bold uppercase text-ink-muted">Active Packing Batches</span>
-            <div className="text-2xl font-serif font-bold text-amber-700">{pendingOrders}</div>
-            <span className="text-[10px] text-amber-700 font-semibold">Received / In Kitchen</span>
-          </Card>
+            <div className="flex flex-wrap items-center gap-2">
+              {activeTab === "orders" && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleExportOrdersCsv}
+                  leftIcon={<Download className="w-3.5 h-3.5" />}
+                  disabled={filteredOrders.length === 0}
+                >
+                  Export CSV
+                </Button>
+              )}
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={loadData}
+                disabled={loading}
+                leftIcon={<RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />}
+              >
+                Refresh
+              </Button>
+              <Link href="/" className="lg:hidden">
+                <Button variant="secondary" size="sm">
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  Storefront
+                </Button>
+              </Link>
+              <button
+                onClick={handleLogout}
+                className="lg:hidden inline-flex items-center gap-1.5 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-3 py-2 rounded-xl transition-colors"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                Sign Out
+              </button>
+            </div>
+          </div>
 
-          <Card variant="default" padding="md" className="space-y-1">
-            <span className="text-[10px] font-bold uppercase text-ink-muted">Consultation Requests</span>
-            <div className="text-2xl font-serif font-bold text-indigo-600">{consultations.length}</div>
-            <span className="text-[10px] text-indigo-700 font-semibold">{pendingConsultations} Pending Review</span>
-          </Card>
+          {/* Mobile/Tablet Pill Nav */}
+          <div className="lg:hidden flex items-center gap-1.5 overflow-x-auto pt-3 mt-3 border-t border-border-light">
+            {navGroups.flatMap((g) => g.items).map((item) => {
+              const Icon = item.icon;
+              const isActive = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => setActiveTab(item.id)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
+                    isActive ? "bg-forest text-white" : "bg-cream text-ink-muted"
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </header>
 
-          <Card variant="default" padding="md" className="space-y-1">
-            <span className="text-[10px] font-bold uppercase text-ink-muted">Catalog Products in DB</span>
-            <div className="text-2xl font-serif font-bold text-forest">{products.length}</div>
-            <span className="text-[10px] text-forest font-semibold">{usersList.length} Active System Users</span>
-          </Card>
-        </div>
+        {/* Main Content Canvas */}
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto space-y-6">
+          {/* Executive KPI Strip */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 print:hidden">
+            <Card variant="outlined" padding="md" className="bg-white border-emerald-200/80 shadow-xs space-y-1.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">Total Sales Revenue</span>
+                <span className="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                  <IndianRupee className="w-4 h-4" />
+                </span>
+              </div>
+              <div className="text-2xl font-serif font-bold text-ink-dark">₹{totalRevenue.toLocaleString("en-IN")}</div>
+              <span className="text-[11px] text-emerald-700 font-semibold block">
+                {orders.length} Orders &bull; {bills.filter((b) => b.status === "Paid").length} Paid Bills
+              </span>
+            </Card>
 
-        {/* Tab Switcher */}
-        <div className="mt-6 flex flex-wrap border-b border-border-light space-x-2">
-          <button
-            onClick={() => setActiveTab("orders")}
-            className={`pb-3 px-4 text-xs font-bold transition-all border-b-2 flex items-center gap-2 ${
-              activeTab === "orders" ? "border-gold-600 text-gold-600" : "border-transparent text-ink-muted hover:text-ink-dark"
-            }`}
-          >
-            <Package className="w-4 h-4" />
-            <span>Orders ({orders.length})</span>
-          </button>
+            <Card
+              variant="outlined"
+              padding="md"
+              className={`shadow-xs space-y-1.5 ${
+                netProfitAmt >= 0 ? "bg-emerald-50/40 border-emerald-200" : "bg-rose-50/40 border-rose-200"
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">
+                  {netProfitAmt >= 0 ? "Net Profit" : "Net Loss"}
+                </span>
+                <span
+                  className={`w-7 h-7 rounded-lg flex items-center justify-center ${
+                    netProfitAmt >= 0 ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"
+                  }`}
+                >
+                  {netProfitAmt >= 0 ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
+                </span>
+              </div>
+              <div className={`text-2xl font-serif font-bold ${netProfitAmt >= 0 ? "text-emerald-800" : "text-rose-800"}`}>
+                {netProfitAmt < 0 ? "-" : ""}₹{Math.abs(netProfitAmt).toLocaleString("en-IN")}
+              </div>
+              <span className="text-[11px] text-ink-muted font-semibold block">
+                Expenses: ₹{totalExpensesAmt.toLocaleString("en-IN")}
+              </span>
+            </Card>
 
-          <button
-            onClick={() => setActiveTab("packing")}
-            className={`pb-3 px-4 text-xs font-bold transition-all border-b-2 flex items-center gap-2 ${
-              activeTab === "packing" ? "border-amber-600 text-amber-700" : "border-transparent text-ink-muted hover:text-ink-dark"
-            }`}
-          >
-            <ClipboardList className="w-4 h-4" />
-            <span>Packing List ({pendingOrders})</span>
-          </button>
+            <Card variant="outlined" padding="md" className="bg-white border-amber-200/80 shadow-xs space-y-1.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">Active Packing Queue</span>
+                <span className="w-7 h-7 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center">
+                  <ClipboardList className="w-4 h-4" />
+                </span>
+              </div>
+              <div className="text-2xl font-serif font-bold text-amber-700">{pendingOrders}</div>
+              <span className="text-[11px] text-amber-700 font-semibold block">
+                {pendingConsultations} Consultations Pending
+              </span>
+            </Card>
 
-          <button
-            onClick={() => setActiveTab("consultations")}
-            className={`pb-3 px-4 text-xs font-bold transition-all border-b-2 flex items-center gap-2 ${
-              activeTab === "consultations" ? "border-gold-600 text-gold-600" : "border-transparent text-ink-muted hover:text-ink-dark"
-            }`}
-          >
-            <Calendar className="w-4 h-4" />
-            <span>Consultations ({consultations.length})</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab("inventory")}
-            className={`pb-3 px-4 text-xs font-bold transition-all border-b-2 flex items-center gap-2 ${
-              activeTab === "inventory" ? "border-gold-600 text-gold-600" : "border-transparent text-ink-muted hover:text-ink-dark"
-            }`}
-          >
-            <Layers className="w-4 h-4" />
-            <span>Products &amp; Pricing ({products.length})</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab("users")}
-            className={`pb-3 px-4 text-xs font-bold transition-all border-b-2 flex items-center gap-2 ${
-              activeTab === "users" ? "border-indigo-600 text-indigo-700" : "border-transparent text-ink-muted hover:text-ink-dark"
-            }`}
-          >
-            <Users className="w-4 h-4" />
-            <span>User Access &amp; Passwords ({usersList.length})</span>
-          </button>
-        </div>
+            <Card variant="outlined" padding="md" className="bg-white border-indigo-200/80 shadow-xs space-y-1.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">PIs &amp; Bills</span>
+                <span className="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center">
+                  <Receipt className="w-4 h-4" />
+                </span>
+              </div>
+              <div className="text-2xl font-serif font-bold text-ink-dark">{bills.length}</div>
+              <span className="text-[11px] text-indigo-700 font-semibold block">
+                {pendingBillsCount} Awaiting Payment
+              </span>
+            </Card>
+          </div>
 
         {/* ------------------------------------------------------------- */}
         {/* TAB 1: ORDERS MANAGEMENT */}
@@ -1113,6 +1340,15 @@ export default function AdminPage() {
                           <option value="Delivered">Delivered</option>
                           <option value="Cancelled">Cancelled</option>
                         </select>
+                        <button
+                          onClick={() => handleDeleteOrder(order)}
+                          disabled={updatingId === order.id}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 disabled:opacity-40 transition-colors"
+                          title={`Delete order ${order.id}`}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Delete</span>
+                        </button>
                       </div>
                     </div>
 
@@ -1600,6 +1836,25 @@ export default function AdminPage() {
         )}
 
         {/* ------------------------------------------------------------- */}
+        {/* TAB 6: PI & BILL GENERATOR */}
+        {/* ------------------------------------------------------------- */}
+        {activeTab === "bills" && (
+          <BillsTab bills={bills} setBills={setBills} products={products} />
+        )}
+
+        {/* ------------------------------------------------------------- */}
+        {/* TAB 7: SALES REVENUE, EXPENSES & PROFIT/LOSS */}
+        {/* ------------------------------------------------------------- */}
+        {activeTab === "finance" && (
+          <SalesRevenueTab
+            orders={orders}
+            bills={bills}
+            expenses={expenses}
+            setExpenses={setExpenses}
+          />
+        )}
+
+        {/* ------------------------------------------------------------- */}
         {/* MODAL 1: ADD / EDIT PRODUCT */}
         {/* ------------------------------------------------------------- */}
         {isProductModalOpen && (
@@ -1620,7 +1875,7 @@ export default function AdminPage() {
                   <Input
                     value={productForm.name}
                     onChange={(e) => setProductForm({ ...productForm, name: e.target.value })}
-                    placeholder="e.g. Kashmiri Saffron & Pistachio Vitality Laddu"
+                    placeholder="e.g. Royal Date, Almond & Pistachio Laddu"
                     required
                   />
                 </div>
@@ -1642,7 +1897,7 @@ export default function AdminPage() {
                     <Input
                       value={productForm.weight}
                       onChange={(e) => setProductForm({ ...productForm, weight: e.target.value })}
-                      placeholder="e.g. 400g (10-12 laddus)"
+                      placeholder="e.g. 250 g (Fresh Daily Pack)"
                     />
                   </div>
                 </div>
@@ -1915,7 +2170,8 @@ export default function AdminPage() {
             </div>
           </div>
         )}
-      </Container>
+      </main>
+      </div>
     </div>
   );
 }

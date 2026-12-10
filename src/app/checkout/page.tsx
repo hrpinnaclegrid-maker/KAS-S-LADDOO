@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import { useCart } from "@/context/CartContext";
+import { openRazorpayCheckout } from "@/lib/razorpay";
 import { CustomerOrder } from "@/types";
 import confetti from "canvas-confetti";
 import { Container, Section, Button, Input, Textarea, Card, CardContent, Badge } from "@/components/ui";
@@ -45,6 +46,55 @@ export default function CheckoutPage() {
   const shippingFee = cartTotal >= 1200 ? 0 : 80;
   const totalAmount = cartTotal + shippingFee;
 
+  const createFinalOrder = async (paymentMeta?: { razorpayOrderId: string; razorpayPaymentId: string }) => {
+    const payload = {
+      customerName: formData.customerName.trim(),
+      phone: formData.phone.trim(),
+      email: formData.email.trim(),
+      address: formData.address.trim(),
+      city: formData.city.trim(),
+      pincode: formData.pincode.trim(),
+      items: cart.map((item) => ({
+        productId: item.product.id,
+        productName: item.product.name,
+        quantity: item.quantity,
+        price: item.product.price,
+      })),
+      subtotal: cartTotal,
+      shippingFee,
+      totalAmount,
+      paymentMethod: formData.paymentMethod,
+      paymentStatus: paymentMeta ? "Paid" : "Pending",
+      razorpayOrderId: paymentMeta?.razorpayOrderId,
+      razorpayPaymentId: paymentMeta?.razorpayPaymentId,
+      orderNotes: formData.orderNotes.trim(),
+    };
+
+    const res = await fetch("/api/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      throw new Error(data.error || "Failed to confirm order.");
+    }
+
+    setPlacedOrder(data.order);
+    clearCart();
+    try {
+      confetti({
+        particleCount: 50,
+        spread: 70,
+        origin: { y: 0.6 },
+        colors: ["#D4AF37", "#10B981", "#C28833", "#F59E0B"],
+      });
+    } catch {
+      // ignore
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -62,52 +112,44 @@ export default function CheckoutPage() {
     setLoading(true);
 
     try {
-      const payload = {
-        customerName: formData.customerName.trim(),
-        phone: formData.phone.trim(),
-        email: formData.email.trim(),
-        address: formData.address.trim(),
-        city: formData.city.trim(),
-        pincode: formData.pincode.trim(),
-        items: cart.map((item) => ({
-          productId: item.product.id,
-          productName: item.product.name,
-          quantity: item.quantity,
-          price: item.product.price,
-        })),
-        subtotal: cartTotal,
-        shippingFee,
-        totalAmount,
-        paymentMethod: formData.paymentMethod,
-        orderNotes: formData.orderNotes.trim(),
-      };
-
-      const res = await fetch("/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        throw new Error(data.error || "Failed to confirm order.");
-      }
-
-      setPlacedOrder(data.order);
-      clearCart();
-      try {
-        confetti({
-          particleCount: 50,
-          spread: 70,
-          origin: { y: 0.6 },
-          colors: ["#D4AF37", "#10B981", "#C28833", "#F59E0B"],
+      if (formData.paymentMethod === "upi") {
+        await openRazorpayCheckout({
+          amount: totalAmount,
+          receipt: `ord_${Date.now()}`,
+          description: `KAS Laddu Order (${cart.length} item${cart.length > 1 ? "s" : ""})`,
+          prefill: {
+            name: formData.customerName.trim(),
+            email: formData.email.trim() || undefined,
+            contact: formData.phone.trim(),
+          },
+          notes: {
+            city: formData.city.trim(),
+            pincode: formData.pincode.trim(),
+          },
+          onSuccess: async (paymentMeta) => {
+            try {
+              await createFinalOrder(paymentMeta);
+            } catch (err: any) {
+              setError(err.message || "Payment succeeded but order saving failed. Please contact support.");
+            } finally {
+              setLoading(false);
+            }
+          },
+          onError: (msg) => {
+            setError(msg);
+            setLoading(false);
+          },
+          onDismiss: () => {
+            setLoading(false);
+          },
         });
-      } catch {
-        // ignore
+        return;
       }
+
+      await createFinalOrder();
+      setLoading(false);
     } catch (err: any) {
       setError(err.message || "An unexpected error occurred. Please try again.");
-    } finally {
       setLoading(false);
     }
   };

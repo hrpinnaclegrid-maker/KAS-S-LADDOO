@@ -34,7 +34,7 @@ export default function GenerationalGuidePage() {
         { label: "Introducing Traditional Foods", text: "Can help introduce children to traditional foods and a wider variety of snack choices." },
         { label: "Healthier Snacking Routines", text: "Offers families an opportunity to build enjoyable, healthier snacking routines." }
       ],
-      recommendedIds: ["kas-dryfruit-almond-date", "kas-millet-jowar-cardamom"]
+      recommendedIds: ["kas-royal-date-almond-pistachio", "kas-dark-chocolate-cocoa-ragi", "kas-coconut-cashew-date"]
     },
     "young-adults": {
       title: "For Young Adults: Energy & Active Living",
@@ -49,7 +49,7 @@ export default function GenerationalGuidePage() {
         { label: "Balanced Eating Pattern", text: "Can complement a balanced eating pattern alongside vegetables, fruits, whole grains, and protein-rich foods." },
         { label: "Mindful Approach to Food", text: "Supports a mindful approach to food as part of an overall healthy lifestyle." }
       ],
-      recommendedIds: ["kas-dryfruit-pista-walnut", "kas-specialty-seven-seed"]
+      recommendedIds: ["kas-royal-date-almond-pistachio", "kas-nut-seed-nourishment"]
     },
     women: {
       title: "For Women: Nourishment Across Life Stages",
@@ -64,7 +64,7 @@ export default function GenerationalGuidePage() {
         { label: "Varied Dietary Needs", text: "Can complement varied dietary needs across adulthood and different life stages." },
         { label: "Individual Nutritional Needs", text: "Pregnancy, breastfeeding, menstruation, and menopause may involve individual nutritional needs that require tailored advice." }
       ],
-      recommendedIds: ["kas-millet-ragi-gond", "kas-dryfruit-cashew-anjeer", "kas-specialty-seven-seed"]
+      recommendedIds: ["kas-anjeer-walnut-almond", "kas-nut-seed-nourishment", "kas-coconut-cashew-date"]
     },
     men: {
       title: "For Men: Everyday Vitality & Stamina",
@@ -79,7 +79,7 @@ export default function GenerationalGuidePage() {
         { label: "Heart-Conscious Eating", text: "Can be part of a heart-conscious eating pattern when used in place of some less nutritious snack options." },
         { label: "Part of a Balanced Lifestyle", text: "Works best alongside balanced meals, physical activity, adequate sleep, and hydration." }
       ],
-      recommendedIds: ["kas-dryfruit-almond-date", "kas-millet-bajra-til", "kas-specialty-seven-seed"]
+      recommendedIds: ["kas-royal-date-almond-pistachio", "kas-nut-seed-nourishment", "kas-dark-chocolate-cocoa-ragi"]
     },
     "older-adults": {
       title: "For Older Adults: Nourishment & Gentle Comfort",
@@ -94,7 +94,7 @@ export default function GenerationalGuidePage() {
         { label: "Enjoyable Traditional Snack", text: "Can offer an enjoyable traditional snack when texture and ingredients suit individual needs." },
         { label: "Individual Adjustments", text: "Portions and ingredients may need adjustment for dental difficulties, swallowing concerns, diabetes, allergies, or other dietary restrictions." }
       ],
-      recommendedIds: ["kas-specialty-besan-methi", "kas-dryfruit-cashew-anjeer", "kas-millet-ragi-gond"]
+      recommendedIds: ["kas-anjeer-walnut-almond", "kas-coconut-cashew-date", "kas-nut-seed-nourishment"]
     }
   };
 

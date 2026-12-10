@@ -17,8 +17,8 @@ export default function InteractiveChakraWheel() {
       color: "#DC2626",
       theme: "Grounded Strength & Bone Stability",
       element: "Earth / Bone Mineralization",
-      productId: "kas-millet-ragi-gond",
-      shortInsight: "Sprouted Ragi and Babool Gond provide deep structural nourishment, calcium, and physical stability."
+      productId: "kas-dark-chocolate-cocoa-ragi",
+      shortInsight: "Finger millet (Ragi), cocoa, and dark chocolate provide grounded nourishment and wholesome indulgence."
     },
     {
       name: "Svadhisthana (Sacral Chakra)",
@@ -26,8 +26,8 @@ export default function InteractiveChakraWheel() {
       color: "#EA580C",
       theme: "Creative Vitality & Fluid Nourishment",
       element: "Water / Sensual Joy",
-      productId: "kas-dryfruit-cashew-anjeer",
-      shortInsight: "Sun-dried Anjeer and Golden Cashews awaken gut motility, natural iron, and gentle sweet contentment."
+      productId: "kas-anjeer-walnut-almond",
+      shortInsight: "Sun-dried Anjeer, walnuts, and almonds awaken natural fiber, vitality, and gentle sweet contentment."
     },
     {
       name: "Manipura (Solar Plexus)",
@@ -35,8 +35,8 @@ export default function InteractiveChakraWheel() {
       color: "#D97706",
       theme: "Agni (Digestive Fire) & Inner Drive",
       element: "Fire / Metabolic Power",
-      productId: "kas-dryfruit-almond-date",
-      shortInsight: "California Mamra almonds and Arabian dates fuel steady willpower, metabolic stamina, and sustained energy."
+      productId: "kas-royal-date-almond-pistachio",
+      shortInsight: "Dates, almonds, and pistachios fuel steady willpower, metabolic stamina, and sustained energy."
     },
     {
       name: "Anahata (Heart Chakra)",
@@ -44,8 +44,8 @@ export default function InteractiveChakraWheel() {
       color: "#059669",
       theme: "Compassion, Peace & Light Balance",
       element: "Air / Emotional Center",
-      productId: "kas-millet-jowar-cardamom",
-      shortInsight: "Light gluten-free Jowar and Idukki green cardamom soothe the heart, digestion, and emotional equilibrium."
+      productId: "kas-coconut-cashew-date",
+      shortInsight: "Creamy cashews, desiccated coconut, and dates soothe digestion and bring comforting balance."
     },
     {
       name: "Vishuddha (Throat Chakra)",
@@ -53,8 +53,8 @@ export default function InteractiveChakraWheel() {
       color: "#0284C7",
       theme: "Authentic Vitality & Clear Expression",
       element: "Space / Metabolic Harmony",
-      productId: "kas-specialty-seven-seed",
-      shortInsight: "Seven botanical power seeds supply high zinc, magnesium, and plant lignans for pure cellular flow."
+      productId: "kas-nut-seed-nourishment",
+      shortInsight: "Almonds, walnuts, pumpkin, sunflower, sesame, and flax seeds supply minerals and pure botanical balance."
     },
     {
       name: "Ajna (Third Eye)",
@@ -62,8 +62,8 @@ export default function InteractiveChakraWheel() {
       color: "#6366F1",
       theme: "Clarity, Wisdom & Mindful Focus",
       element: "Light / Cognitive Insight",
-      productId: "kas-dryfruit-pista-walnut",
-      shortInsight: "Kashmiri walnuts packed with natural Omega-3 and green pistachios nourish cognitive memory and mental clarity."
+      productId: "kas-royal-date-almond-pistachio",
+      shortInsight: "Dates, almonds, and pistachios nourish focus, memory, and mindful mental clarity."
     },
     {
       name: "Sahasrara (Crown / Wholeness)",
@@ -71,8 +71,8 @@ export default function InteractiveChakraWheel() {
       color: "#8B5CF6",
       theme: "Universal Harmony & Holistic Integration",
       element: "Cosmic Consciousness / Mind-Body-Soul",
-      productId: "kas-gift-chakra-harmony-trio",
-      shortInsight: "The complete Chakra Harmony Trio brings together Mind, Body, and Soul into one balanced, beautiful celebration."
+      productId: "kas-dark-chocolate-cocoa-ragi",
+      shortInsight: "Our unique Dark Chocolate / Cocoa Ragi recipe brings Mind, Body, and Soul into balanced celebration."
     }
   ];
 

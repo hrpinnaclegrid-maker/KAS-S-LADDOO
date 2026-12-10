@@ -13,8 +13,6 @@ import {
   SlidersHorizontal,
   ArrowRight,
   X,
-  FileText,
-  Download,
 } from "lucide-react";
 import { initialProducts } from "@/data/initialData";
 import { LadduProduct, ProductCategory } from "@/types";
@@ -24,21 +22,18 @@ import ProductCard from "@/components/ProductCard";
 import { Container, Section, SectionHeader, Badge, Button } from "@/components/ui";
 
 const categories = [
-  { id: "all", label: "All Collections" },
+  { id: "all", label: "All 5 Varieties" },
   { id: "dry-fruits", label: "Dry Fruits Laddus" },
-  { id: "millets", label: "Millet & Grain Laddus" },
-  { id: "specialty", label: "Specialty Wellness" },
-  { id: "seasonal", label: "Seasonal Nutrition Bites" },
-  { id: "gift-boxes", label: "Chakra Gift Boxes" },
+  { id: "specialty", label: "Nut & Seed Collection" },
+  { id: "millets", label: "Unique Recipe (Ragi)" },
 ] as const;
 
 const quickTags = [
-  { id: "all", label: "All Priorities" },
-  { id: "Zero Refined Sugar", label: "Zero Added Sugar" },
-  { id: "High Calcium", label: "Bone & Joint Care" },
-  { id: "Omega-3 Rich", label: "Cognitive & Focus" },
-  { id: "Digestive Care", label: "Digestive Comfort" },
-  { id: "Bestseller", label: "Bestsellers" },
+  { id: "all", label: "All Varieties" },
+  { id: "Fresh Daily", label: "Fresh Daily" },
+  { id: "Zero Refined Sugar", label: "Zero Refined Sugar" },
+  { id: "High Fiber", label: "High Fiber" },
+  { id: "Unique Recipe", label: "Unique Recipe" },
 ] as const;
 
 export default function ShopPage() {
@@ -123,27 +118,14 @@ export default function ShopPage() {
               </span>
               <span>100% Pure Vegetarian Assurance</span>
               <span className="text-emerald-300">•</span>
-              <span className="text-emerald-700 font-semibold">Desi Cow Ghee • Artisanal Kitchen</span>
+              <span className="text-emerald-700 font-semibold">Fresh Daily • Artisanal Kitchen</span>
             </div>
 
             <SectionHeader
               label="Artisanal Kitchen Selection"
               title="The Homemade Laddu Collection"
-              description="Carefully curated dry fruits, sprouted millets, and botanical seeds. Prepared fresh in small batches using pure A2 cow ghee and traditional wholesome recipes."
+              description="Our 5 signature varieties prepared fresh daily in 250 g retail packs using wholesome dates, dry fruits, seeds, and finger millet."
             />
-          </div>
-
-          <div className="shrink-0 pb-2">
-            <a
-              href="/DR_KAS_SHOP_LADDUS_CATALOGUE.doc"
-              download="DR_KAS_SHOP_LADDUS_CATALOGUE.doc"
-              className="inline-flex items-center gap-2 bg-[#FAF6EE] hover:bg-[#F2E8D7] text-[#8A4B08] border border-[#E8DEC9] px-4 py-2.5 rounded-xl text-xs font-bold transition-all shadow-sm group"
-              title="Download Microsoft Word Catalogue for offline review"
-            >
-              <FileText className="w-4 h-4 text-[#B45309] group-hover:scale-110 transition-transform" />
-              <span>Download Laddus Word File (.doc)</span>
-              <Download className="w-3.5 h-3.5 text-[#B45309]/70" />
-            </a>
           </div>
         </div>
 

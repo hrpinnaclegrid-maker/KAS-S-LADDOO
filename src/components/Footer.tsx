@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Sparkles, Heart, ShieldAlert, Phone, Mail, MapPin } from "lucide-react";
+import { Sparkles, Heart, ShieldAlert, ShieldCheck, Phone, Mail, MapPin } from "lucide-react";
 
 interface FooterProps {
   onOpenTrackOrder: () => void;
@@ -72,8 +72,12 @@ export default function Footer({
           {/* Brand Info */}
           <div className="lg:col-span-5 space-y-4">
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-[#C28833] to-[#996515] flex items-center justify-center text-white font-serif font-bold text-lg">
-                KAS
+              <div className="w-12 h-12 rounded-full overflow-hidden bg-[#FAF5EB] border border-amber-200/50 shrink-0">
+                <img
+                  src="/kas-logo.jpg"
+                  alt="KAS Nourish & Nurture Foods — Healing Mind, Body & Soul"
+                  className="w-full h-full object-cover scale-125"
+                />
               </div>
               <div>
                 <span className="font-serif font-bold text-lg text-white block">DR. KAS’S</span>
@@ -132,7 +136,15 @@ export default function Footer({
             </span>
             <p className="flex items-start space-x-2">
               <MapPin className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
-              <span>Dr. KAS’S Kitchen, New Delhi & NCR, India</span>
+              <span>
+                KAS Nourish &amp; Nurture Foods, D 603 Ranjit Vihar -1, Plot No. 15, Sector 22, Dwarka, Palam, South West, Delhi - 110077
+              </span>
+            </p>
+            <p className="flex items-start space-x-2">
+              <ShieldCheck className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
+              <span>
+                FSSAI Reg. No.: <strong className="text-white">23326011007341</strong>
+              </span>
             </p>
             <p className="flex items-center space-x-2">
               <Mail className="w-3.5 h-3.5 text-amber-400 shrink-0" />

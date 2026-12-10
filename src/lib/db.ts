@@ -1,6 +1,6 @@
 import fs from "fs";
 import path from "path";
-import { DatabaseSchema, CustomerOrder, ConsultationBooking, LadduProduct } from "@/types";
+import { DatabaseSchema, CustomerOrder, ConsultationBooking, LadduProduct, CustomerBill, BusinessExpense } from "@/types";
 import { defaultDatabase } from "@/data/initialData";
 import { getDb } from "./mongodb";
 
@@ -251,6 +251,31 @@ export async function updateOrderStatus(
   return updatedOrder;
 }
 
+export async function deleteOrder(id: string): Promise<boolean> {
+  let deleted = false;
+  try {
+    const db = await getDb();
+    if (db) {
+      const res = await db
+        .collection("orders")
+        .deleteOne({ id: { $regex: new RegExp(`^${id}$`, "i") } });
+      deleted = (res.deletedCount ?? 0) > 0;
+    }
+  } catch (err) {
+    console.error("MongoDB error deleting order:", err);
+  }
+
+  const local = getLocalDatabase();
+  const next = local.orders.filter((o) => o.id.toUpperCase() !== id.toUpperCase());
+  if (next.length !== local.orders.length) {
+    local.orders = next;
+    saveLocalDatabase(local);
+    deleted = true;
+  }
+
+  return deleted;
+}
+
 // -------------------------------------------------------------
 // Consultations
 // -------------------------------------------------------------
@@ -327,4 +352,229 @@ export async function updateConsultationStatus(
   }
 
   return updatedBooking;
+}
+
+// -------------------------------------------------------------
+// Bills & Proforma Invoices (PI)
+// -------------------------------------------------------------
+export async function getBills(): Promise<CustomerBill[]> {
+  try {
+    const db = await getDb();
+    if (db) {
+      const bills = await db
+        .collection<CustomerBill>("bills")
+        .find({}, { projection: { _id: 0 } })
+        .sort({ createdAt: -1 })
+        .toArray();
+      return bills;
+    }
+  } catch (err) {
+    console.error("MongoDB error fetching bills:", err);
+  }
+  return getLocalDatabase().bills || [];
+}
+
+export async function getBillById(id: string): Promise<CustomerBill | null> {
+  try {
+    const db = await getDb();
+    if (db) {
+      const bill = await db
+        .collection<CustomerBill>("bills")
+        .findOne({ id }, { projection: { _id: 0 } });
+      if (bill) return bill;
+    }
+  } catch (err) {
+    console.error("MongoDB error fetching bill:", err);
+  }
+  return (getLocalDatabase().bills || []).find((b) => b.id === id) || null;
+}
+
+export async function createBill(
+  billData: Omit<CustomerBill, "id" | "createdAt" | "updatedAt">
+): Promise<CustomerBill> {
+  const now = new Date().toISOString();
+  const id = `BILL-${Date.now().toString(36).toUpperCase()}-${Math.floor(10 + Math.random() * 90)}`;
+  const newBill: CustomerBill = {
+    ...billData,
+    id,
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  try {
+    const db = await getDb();
+    if (db) {
+      await db.collection("bills").insertOne({ ...newBill, _id: id } as any);
+    }
+  } catch (err) {
+    console.error("MongoDB error creating bill:", err);
+  }
+
+  const local = getLocalDatabase();
+  local.bills = [newBill, ...(local.bills || [])];
+  saveLocalDatabase(local);
+  return newBill;
+}
+
+export async function updateBill(
+  id: string,
+  updates: Partial<CustomerBill>
+): Promise<CustomerBill | null> {
+  const updatedAt = new Date().toISOString();
+  const safeUpdates = { ...updates, updatedAt };
+  delete (safeUpdates as any).id;
+  delete (safeUpdates as any)._id;
+
+  let updatedBill: CustomerBill | null = null;
+  try {
+    const db = await getDb();
+    if (db) {
+      await db.collection("bills").updateOne({ id }, { $set: safeUpdates });
+      updatedBill = await db
+        .collection<CustomerBill>("bills")
+        .findOne({ id }, { projection: { _id: 0 } });
+    }
+  } catch (err) {
+    console.error("MongoDB error updating bill:", err);
+  }
+
+  const local = getLocalDatabase();
+  const list = local.bills || [];
+  const idx = list.findIndex((b) => b.id === id);
+  if (idx !== -1) {
+    list[idx] = { ...list[idx], ...safeUpdates };
+    local.bills = list;
+    saveLocalDatabase(local);
+    if (!updatedBill) updatedBill = list[idx];
+  }
+
+  return updatedBill;
+}
+
+export async function deleteBill(id: string): Promise<boolean> {
+  let deleted = false;
+  try {
+    const db = await getDb();
+    if (db) {
+      const res = await db.collection("bills").deleteOne({ id });
+      deleted = (res.deletedCount ?? 0) > 0;
+    }
+  } catch (err) {
+    console.error("MongoDB error deleting bill:", err);
+  }
+
+  const local = getLocalDatabase();
+  const list = local.bills || [];
+  const next = list.filter((b) => b.id !== id);
+  if (next.length !== list.length) {
+    local.bills = next;
+    saveLocalDatabase(local);
+    deleted = true;
+  }
+  return deleted;
+}
+
+// -------------------------------------------------------------
+// Business Expenses
+// -------------------------------------------------------------
+export async function getExpenses(): Promise<BusinessExpense[]> {
+  try {
+    const db = await getDb();
+    if (db) {
+      const expenses = await db
+        .collection<BusinessExpense>("expenses")
+        .find({}, { projection: { _id: 0 } })
+        .sort({ date: -1, createdAt: -1 })
+        .toArray();
+      return expenses;
+    }
+  } catch (err) {
+    console.error("MongoDB error fetching expenses:", err);
+  }
+  return getLocalDatabase().expenses || [];
+}
+
+export async function createExpense(
+  expenseData: Omit<BusinessExpense, "id" | "createdAt" | "updatedAt">
+): Promise<BusinessExpense> {
+  const now = new Date().toISOString();
+  const id = `EXP-${Date.now().toString(36).toUpperCase()}-${Math.floor(10 + Math.random() * 90)}`;
+  const newExpense: BusinessExpense = {
+    ...expenseData,
+    id,
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  try {
+    const db = await getDb();
+    if (db) {
+      await db.collection("expenses").insertOne({ ...newExpense, _id: id } as any);
+    }
+  } catch (err) {
+    console.error("MongoDB error creating expense:", err);
+  }
+
+  const local = getLocalDatabase();
+  local.expenses = [newExpense, ...(local.expenses || [])];
+  saveLocalDatabase(local);
+  return newExpense;
+}
+
+export async function updateExpense(
+  id: string,
+  updates: Partial<BusinessExpense>
+): Promise<BusinessExpense | null> {
+  const updatedAt = new Date().toISOString();
+  const safeUpdates = { ...updates, updatedAt };
+  delete (safeUpdates as any).id;
+  delete (safeUpdates as any)._id;
+
+  let updatedExpense: BusinessExpense | null = null;
+  try {
+    const db = await getDb();
+    if (db) {
+      await db.collection("expenses").updateOne({ id }, { $set: safeUpdates });
+      updatedExpense = await db
+        .collection<BusinessExpense>("expenses")
+        .findOne({ id }, { projection: { _id: 0 } });
+    }
+  } catch (err) {
+    console.error("MongoDB error updating expense:", err);
+  }
+
+  const local = getLocalDatabase();
+  const list = local.expenses || [];
+  const idx = list.findIndex((e) => e.id === id);
+  if (idx !== -1) {
+    list[idx] = { ...list[idx], ...safeUpdates };
+    local.expenses = list;
+    saveLocalDatabase(local);
+    if (!updatedExpense) updatedExpense = list[idx];
+  }
+
+  return updatedExpense;
+}
+
+export async function deleteExpense(id: string): Promise<boolean> {
+  let deleted = false;
+  try {
+    const db = await getDb();
+    if (db) {
+      const res = await db.collection("expenses").deleteOne({ id });
+      deleted = (res.deletedCount ?? 0) > 0;
+    }
+  } catch (err) {
+    console.error("MongoDB error deleting expense:", err);
+  }
+
+  const local = getLocalDatabase();
+  const list = local.expenses || [];
+  const next = list.filter((e) => e.id !== id);
+  if (next.length !== list.length) {
+    local.expenses = next;
+    saveLocalDatabase(local);
+    deleted = true;
+  }
+  return deleted;
 }

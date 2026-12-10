@@ -96,9 +96,9 @@ export default function HeroSection({ onExploreProducts, onBookConsultation }: H
                   </div>
                   <div>
                     <div className="text-xs font-bold text-[#2D261E] uppercase tracking-wider">
-                      Handcrafted Fresh
+                      Fresh Daily
                     </div>
-                    <div className="text-[11px] text-[#7C6A53]">Made with Desi Cow Ghee</div>
+                    <div className="text-[11px] text-[#7C6A53]">250 g Retail Pack</div>
                   </div>
                 </div>
                 <span className="bg-[#1C3D2B] text-amber-200 text-[11px] font-semibold px-2.5 py-1 rounded-full">
@@ -114,10 +114,10 @@ export default function HeroSection({ onExploreProducts, onBookConsultation }: H
                       Featured Specialty
                     </span>
                     <h3 className="font-serif font-bold text-lg text-[#27211A] mt-1.5">
-                      Signature Chakra Harmony Trio Box
+                      5 Fresh Daily Signature Laddus
                     </h3>
                     <p className="text-xs text-[#5C4D3D] mt-1">
-                      Dry Fruit Almond-Date • Sprouted Ragi Babool Gond • Seven Botanical Seeds
+                      Royal Date, Almond &amp; Pistachio • Anjeer, Walnut &amp; Almond • Coconut, Cashew &amp; Date • Nut &amp; Seed Nourishment • Dark Chocolate / Cocoa Ragi
                     </p>
                   </div>
                   <div className="text-right">
