@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { X, CheckCircle, ShieldCheck, Truck, MessageCircle, AlertCircle, Loader2, Clock } from "lucide-react";
 import { CartItem, CustomerOrder } from "@/types";
 import { getOrderDispatchInfo } from "@/lib/bookingCutoff";
@@ -31,6 +31,13 @@ export default function CheckoutModal({
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [dispatchInfo, setDispatchInfo] = useState<ReturnType<typeof getOrderDispatchInfo> | null>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      setDispatchInfo(getOrderDispatchInfo());
+    }
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -125,7 +132,7 @@ export default function CheckoutModal({
           <div className="bg-amber-50/90 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 flex items-start gap-2">
             <Clock className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
             <span>
-              <strong>Cut-Off 12:00 PM (1200 hrs IST):</strong> {getOrderDispatchInfo().dynamicStatusMessage} (No instant/same-day dispatch.)
+              <strong>Cut-Off 12:00 PM (1200 hrs IST):</strong> {dispatchInfo?.dynamicStatusMessage || "Freshly prepared daily with 12:00 PM IST cut-off."} (No instant/same-day dispatch.)
             </span>
           </div>
 

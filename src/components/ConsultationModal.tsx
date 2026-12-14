@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { X, Calendar, Clock, HeartHandshake, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
 import { ConsultationBooking } from "@/types";
 import { getMinConsultationDateISO, isConsultationSlotAllowed } from "@/lib/bookingCutoff";
@@ -23,10 +23,15 @@ export default function ConsultationModal({ isOpen, onClose }: ConsultationModal
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [bookingConfirmed, setBookingConfirmed] = useState<ConsultationBooking | null>(null);
+  const [minDateISO, setMinDateISO] = useState<string>("");
+
+  useEffect(() => {
+    if (isOpen) {
+      setMinDateISO(getMinConsultationDateISO());
+    }
+  }, [isOpen]);
 
   if (!isOpen) return null;
-
-  const minDateISO = getMinConsultationDateISO();
 
   const handleDateChange = (newDate: string) => {
     const firstAllowedSlot = timeSlots.find((ts) => isConsultationSlotAllowed(newDate, ts).allowed);
@@ -276,7 +281,7 @@ export default function ConsultationModal({ isOpen, onClose }: ConsultationModal
                 <input
                   type="date"
                   required
-                  min={minDateISO}
+                  min={minDateISO || undefined}
                   value={formData.preferredDate}
                   onChange={(e) => handleDateChange(e.target.value)}
                   className="w-full px-3.5 py-2 text-xs sm:text-sm bg-white border border-[#E5DAC6] rounded-xl focus:ring-2 focus:ring-[#C28833]/40 outline-none text-[#2D261E]"
@@ -293,7 +298,10 @@ export default function ConsultationModal({ isOpen, onClose }: ConsultationModal
                   className="w-full px-3.5 py-2 text-xs sm:text-sm bg-white border border-[#E5DAC6] rounded-xl focus:ring-2 focus:ring-[#C28833]/40 outline-none text-[#2D261E]"
                 >
                   {timeSlots.map((ts, idx) => {
-                    const slotAllowed = !formData.preferredDate || isConsultationSlotAllowed(formData.preferredDate, ts).allowed;
+                    const slotAllowed =
+                      !formData.preferredDate ||
+                      !minDateISO ||
+                      isConsultationSlotAllowed(formData.preferredDate, ts).allowed;
                     return (
                       <option key={idx} value={ts} disabled={!slotAllowed}>
                         {slotAllowed ? ts : `${ts} (Within 24h — Unavailable)`}

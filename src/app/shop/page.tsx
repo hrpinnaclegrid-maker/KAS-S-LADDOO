@@ -15,7 +15,7 @@ import {
   X,
   Clock,
 } from "lucide-react";
-import { getOrderDispatchInfo } from "@/lib/bookingCutoff";
+import { ORDER_DISPATCH_SHORT_NOTICE } from "@/lib/bookingCutoff";
 import { initialProducts } from "@/data/initialData";
 import { LadduProduct, ProductCategory } from "@/types";
 import { useCart } from "@/context/CartContext";
@@ -135,7 +135,7 @@ export default function ShopPage() {
         <div className="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900 flex items-start sm:items-center gap-3">
           <Clock className="w-4 h-4 text-amber-700 shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
           <div>
-            <strong>Order Cut-Off &amp; Dispatch Time:</strong> {getOrderDispatchInfo().shortNotice}
+            <strong>Order Cut-Off &amp; Dispatch Time:</strong> {ORDER_DISPATCH_SHORT_NOTICE}
           </div>
         </div>
 

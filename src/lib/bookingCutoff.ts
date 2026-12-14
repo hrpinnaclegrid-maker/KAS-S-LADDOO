@@ -9,6 +9,8 @@
 export const ORDER_CUTOFF_HOUR_IST = 12; // 12:00 PM (1200 hrs IST)
 export const ORDER_DISPATCH_HOURS = 24;
 export const CONSULTATION_CUTOFF_HOURS = 24;
+export const ORDER_DISPATCH_SHORT_NOTICE =
+  "Daily Cut-Off: 12:00 PM (1200 hrs IST) • Freshly prepared & dispatched within 24 hrs (No instant booking)";
 
 const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
 const MS_PER_HOUR = 60 * 60 * 1000;
@@ -126,8 +128,7 @@ export function getOrderDispatchInfo(now: Date = new Date()) {
     isBeforeCutoff,
     cutoffTimeLabel: "12:00 PM (1200 hrs IST)",
     dispatchWindowLabel: "Within 24 Hours",
-    shortNotice:
-      "Daily Cut-Off: 12:00 PM (1200 hrs IST) • Freshly prepared & dispatched within 24 hrs (No instant booking)",
+    shortNotice: ORDER_DISPATCH_SHORT_NOTICE,
     dynamicStatusMessage: isBeforeCutoff
       ? "Order before 12:00 PM IST today for fresh batch preparation and dispatch within 24 hours."
       : "Today's 12:00 PM (1200 hrs) IST cut-off has passed. Your order will be freshly prepared in tomorrow's batch and dispatched within 24–48 hours.",

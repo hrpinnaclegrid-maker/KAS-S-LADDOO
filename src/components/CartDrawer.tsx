@@ -3,7 +3,7 @@
 import React from "react";
 import { X, Trash2, Plus, Minus, ArrowRight, ShoppingBag, ShieldCheck, Truck, Clock } from "lucide-react";
 import { CartItem } from "@/types";
-import { getOrderDispatchInfo } from "@/lib/bookingCutoff";
+import { ORDER_DISPATCH_SHORT_NOTICE } from "@/lib/bookingCutoff";
 import { FREE_SHIPPING_THRESHOLD } from "@/lib/shipping";
 
 interface CartDrawerProps {
@@ -170,7 +170,7 @@ export default function CartDrawer({
             <div className="bg-amber-50/90 border border-amber-200 rounded-xl p-2.5 text-[11px] text-amber-900 flex items-start gap-2">
               <Clock className="w-3.5 h-3.5 text-amber-700 shrink-0 mt-0.5" />
               <span>
-                <strong>Dispatch &amp; Cut-Off:</strong> {getOrderDispatchInfo().shortNotice}
+                <strong>Dispatch &amp; Cut-Off:</strong> {ORDER_DISPATCH_SHORT_NOTICE}
               </span>
             </div>
 

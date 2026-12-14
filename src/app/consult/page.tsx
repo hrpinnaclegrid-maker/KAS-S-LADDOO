@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Calendar,
@@ -88,7 +88,11 @@ export default function ConsultPage() {
   const [error, setError] = useState<string | null>(null);
   const [paymentMode, setPaymentMode] = useState<"razorpay" | "later">("razorpay");
   const [confirmedBooking, setConfirmedBooking] = useState<ConsultationBooking | null>(null);
-  const minDateISO = getMinConsultationDateISO();
+  const [minDateISO, setMinDateISO] = useState<string>("");
+
+  useEffect(() => {
+    setMinDateISO(getMinConsultationDateISO());
+  }, []);
 
   const handleDateChange = (newDate: string) => {
     const firstAllowedSlot = timeSlots.find((s) => isConsultationSlotAllowed(newDate, s).allowed);
@@ -319,7 +323,7 @@ export default function ConsultPage() {
                   label="Select Preferred Date *"
                   type="date"
                   required
-                  min={minDateISO}
+                  min={minDateISO || undefined}
                   value={formData.preferredDate}
                   onChange={(e) => handleDateChange(e.target.value)}
                   leftIcon={<Calendar className="w-4 h-4" />}
@@ -332,7 +336,10 @@ export default function ConsultPage() {
                     className="input appearance-none bg-[url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 fill=%27none%27 viewBox=%270 0 20 20%27%3E%3Cpath stroke=%27%23655544%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27 stroke-width=%271.5%27 d=%27M6 8l4 4 4-4%27/%3E%3C/svg%27%3E')] bg-right-3 bg-center bg-no-repeat pr-10"
                   >
                     {timeSlots.map((s, idx) => {
-                      const slotAllowed = !formData.preferredDate || isConsultationSlotAllowed(formData.preferredDate, s).allowed;
+                      const slotAllowed =
+                        !formData.preferredDate ||
+                        !minDateISO ||
+                        isConsultationSlotAllowed(formData.preferredDate, s).allowed;
                       return (
                         <option key={idx} value={s} disabled={!slotAllowed}>
                           {slotAllowed ? s : `${s} (Within 24h — Unavailable)`}

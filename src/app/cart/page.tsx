@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ShoppingBag,
@@ -20,6 +20,11 @@ import { Container, Card, Badge } from "@/components/ui";
 
 export default function CartPage() {
   const { cart, cartTotal, cartCount, updateQuantity, removeFromCart } = useCart();
+  const [dispatchInfo, setDispatchInfo] = useState<ReturnType<typeof getOrderDispatchInfo> | null>(null);
+
+  useEffect(() => {
+    setDispatchInfo(getOrderDispatchInfo());
+  }, []);
 
   const freeShippingThreshold = FREE_SHIPPING_THRESHOLD;
   const freeShippingEligible = cartTotal >= freeShippingThreshold;
@@ -214,7 +219,7 @@ export default function CartPage() {
                 <div className="bg-amber-50/80 border border-amber-200 rounded-xl p-3 text-[11px] text-amber-900 flex items-start gap-2">
                   <Clock className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
                   <span>
-                    <strong>Dispatch &amp; Cut-Off:</strong> {getOrderDispatchInfo().dynamicStatusMessage} (No instant/same-day dispatch.)
+                    <strong>Dispatch &amp; Cut-Off:</strong> {dispatchInfo?.dynamicStatusMessage || "Freshly prepared daily with 12:00 PM IST cut-off."} (No instant/same-day dispatch.)
                   </span>
                 </div>
 

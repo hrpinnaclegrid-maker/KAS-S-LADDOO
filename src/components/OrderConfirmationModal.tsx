@@ -18,6 +18,13 @@ export default function OrderConfirmationModal({
   onTrackOrder
 }: OrderConfirmationModalProps) {
   const [copied, setCopied] = React.useState(false);
+  const [dispatchInfo, setDispatchInfo] = React.useState<ReturnType<typeof getOrderDispatchInfo> | null>(null);
+
+  React.useEffect(() => {
+    if (order) {
+      setDispatchInfo(getOrderDispatchInfo());
+    }
+  }, [order]);
 
   if (!order) return null;
 
@@ -98,7 +105,7 @@ Looking forward to my fresh homemade laddus! ✨`
           <div className="bg-amber-50/80 border border-amber-200 rounded-xl p-2.5 text-[11px] text-amber-900 flex items-start gap-2 mt-2">
             <Clock className="w-3.5 h-3.5 text-amber-700 shrink-0 mt-0.5" />
             <span>
-              <strong>Dispatch Time:</strong> {getOrderDispatchInfo().dynamicStatusMessage}
+              <strong>Dispatch Time:</strong> {dispatchInfo?.dynamicStatusMessage || "Freshly prepared daily with 12:00 PM IST cut-off."}
             </span>
           </div>
         </div>

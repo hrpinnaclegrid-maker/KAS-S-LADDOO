@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ClipboardList,
@@ -111,7 +111,11 @@ export default function StaffPortalView({
     setExpandedHistoryIds((prev) => ({ ...prev, [orderId]: !prev[orderId] }));
   };
 
-  const dispatchInfo = getOrderDispatchInfo();
+  const [dispatchInfo, setDispatchInfo] = useState<ReturnType<typeof getOrderDispatchInfo> | null>(null);
+
+  useEffect(() => {
+    setDispatchInfo(getOrderDispatchInfo());
+  }, []);
 
   const packingOrders = useMemo(
     () =>
@@ -828,7 +832,7 @@ export default function StaffPortalView({
               variant="outlined"
               padding="md"
               className={`shadow-xs space-y-1.5 col-span-2 md:col-span-1 ${
-                dispatchInfo.isBeforeCutoff
+                dispatchInfo?.isBeforeCutoff !== false
                   ? "bg-emerald-50/40 border-emerald-200"
                   : "bg-amber-50/40 border-amber-200"
               }`}
@@ -839,7 +843,7 @@ export default function StaffPortalView({
                 </span>
                 <span
                   className={`w-7 h-7 rounded-lg flex items-center justify-center ${
-                    dispatchInfo.isBeforeCutoff
+                    dispatchInfo?.isBeforeCutoff !== false
                       ? "bg-emerald-100 text-emerald-700"
                       : "bg-amber-100 text-amber-700"
                   }`}
@@ -849,10 +853,10 @@ export default function StaffPortalView({
               </div>
               <div
                 className={`text-base font-serif font-bold ${
-                  dispatchInfo.isBeforeCutoff ? "text-emerald-800" : "text-amber-800"
+                  dispatchInfo?.isBeforeCutoff !== false ? "text-emerald-800" : "text-amber-800"
                 }`}
               >
-                {dispatchInfo.isBeforeCutoff ? "Pre-Cut-Off" : "Next-Batch"}
+                {dispatchInfo ? (dispatchInfo.isBeforeCutoff ? "Pre-Cut-Off" : "Next-Batch") : "—"}
               </div>
               <span className="text-[11px] text-ink-muted font-semibold block">
                 24-hr fresh dispatch
