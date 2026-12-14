@@ -314,7 +314,7 @@
       "paymentMethod": "upi",
       "orderNotes": "Deliver with care",
       "id": "KAS-5053",
-      "status": "Received",
+      "status": "Preparing",
       "statusHistory": [
         {
           "status": "Received",
@@ -335,6 +335,36 @@
           "status": "Received",
           "timestamp": "2026-12-10T15:36:37.845Z",
           "note": "Status marked as Received by Staff"
+        },
+        {
+          "status": "Received",
+          "timestamp": "2026-12-14T07:32:57.136Z",
+          "note": "Status marked as Received by Dr. KAS Administrator"
+        },
+        {
+          "status": "Packed",
+          "timestamp": "2026-12-14T07:34:48.112Z",
+          "note": "Status marked as Packed by Staff"
+        },
+        {
+          "status": "Dispatched",
+          "timestamp": "2026-12-14T07:35:00.092Z",
+          "note": "Status marked as Dispatched by Staff"
+        },
+        {
+          "status": "Delivered",
+          "timestamp": "2026-12-14T07:35:17.315Z",
+          "note": "Status marked as Delivered by Staff"
+        },
+        {
+          "status": "Received",
+          "timestamp": "2026-12-14T07:36:43.133Z",
+          "note": "Status marked as Received by Staff"
+        },
+        {
+          "status": "Preparing",
+          "timestamp": "2026-12-14T07:36:52.699Z",
+          "note": "Status marked as Preparing by Staff"
         }
       ],
       "createdAt": "2026-10-20T13:37:07.163Z"

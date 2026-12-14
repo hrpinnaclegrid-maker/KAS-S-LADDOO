@@ -14,16 +14,17 @@ import {
   Clock,
 } from "lucide-react";
 import { getOrderDispatchInfo } from "@/lib/bookingCutoff";
+import { FREE_SHIPPING_THRESHOLD } from "@/lib/shipping";
 import { useCart } from "@/context/CartContext";
 import { Container, Card, Badge } from "@/components/ui";
 
 export default function CartPage() {
   const { cart, cartTotal, cartCount, updateQuantity, removeFromCart } = useCart();
 
-  const freeShippingThreshold = 1200;
+  const freeShippingThreshold = FREE_SHIPPING_THRESHOLD;
   const freeShippingEligible = cartTotal >= freeShippingThreshold;
-  const shippingFee = cartTotal === 0 ? 0 : freeShippingEligible ? 0 : 80;
-  const total = cartTotal + shippingFee;
+  const shippingFee = cartTotal === 0 || freeShippingEligible ? 0 : null;
+  const total = cartTotal;
 
   return (
     <div className="py-10 sm:py-16 space-y-12">
@@ -194,12 +195,19 @@ export default function CartPage() {
                   <div className="flex justify-between">
                     <span>Kitchen Express Dispatch</span>
                     <span className="font-semibold text-forest-700">
-                      {shippingFee === 0 ? "FREE" : `₹${shippingFee}`}
+                      {shippingFee === 0 ? "FREE" : "Calculated by destination"}
                     </span>
                   </div>
                   <div className="flex justify-between text-base font-serif font-bold text-ink-dark pt-3 border-t border-border-light">
                     <span>Estimated Total</span>
-                    <span className="text-gold-600 font-serif">₹{total}</span>
+                    <span className="text-gold-600 font-serif">
+                      ₹{total}
+                      {shippingFee === null && (
+                        <span className="text-[10px] font-sans font-normal text-ink-muted block text-right">
+                          + destination delivery
+                        </span>
+                      )}
+                    </span>
                   </div>
                 </div>
 

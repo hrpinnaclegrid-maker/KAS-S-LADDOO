@@ -4,6 +4,7 @@ import React from "react";
 import { X, Trash2, Plus, Minus, ArrowRight, ShoppingBag, ShieldCheck, Truck, Clock } from "lucide-react";
 import { CartItem } from "@/types";
 import { getOrderDispatchInfo } from "@/lib/bookingCutoff";
+import { FREE_SHIPPING_THRESHOLD } from "@/lib/shipping";
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -25,10 +26,10 @@ export default function CartDrawer({
   if (!isOpen) return null;
 
   const subtotal = cart.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
-  const freeShippingThreshold = 1200;
+  const freeShippingThreshold = FREE_SHIPPING_THRESHOLD;
   const freeShippingEligible = subtotal >= freeShippingThreshold;
-  const shippingFee = subtotal === 0 ? 0 : freeShippingEligible ? 0 : 80;
-  const total = subtotal + shippingFee;
+  const shippingFee = subtotal === 0 || freeShippingEligible ? 0 : null;
+  const total = subtotal;
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden bg-black/50 backdrop-blur-xs flex justify-end animate-fadeIn">
@@ -157,11 +158,11 @@ export default function CartDrawer({
               <div className="flex justify-between">
                 <span>Express Delivery</span>
                 <span className="font-semibold text-[#1C3D2B]">
-                  {shippingFee === 0 ? "FREE" : `₹${shippingFee}`}
+                  {shippingFee === 0 ? "FREE" : "By destination"}
                 </span>
               </div>
               <div className="flex justify-between text-base font-serif font-bold text-[#27211A] pt-2 border-t border-[#E5DAC6]">
-                <span>Total Amount</span>
+                <span>{shippingFee === 0 ? "Total Amount" : "Subtotal"}</span>
                 <span className="text-[#B45309]">₹{total}</span>
               </div>
             </div>
@@ -183,7 +184,7 @@ export default function CartDrawer({
 
             <div className="flex items-center justify-center space-x-1.5 text-[10px] text-[#7C6A53] pt-1">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
-              <span>Direct Kitchen Dispatch • Cash/UPI on Delivery Available</span>
+              <span>Direct Kitchen Dispatch • Secure Instant UPI / Online Payment</span>
             </div>
           </div>
         )}

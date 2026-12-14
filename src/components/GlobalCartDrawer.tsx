@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { X, Trash2, Plus, Minus, ArrowRight, ShoppingBag, ShieldCheck, Truck, Sparkles, MessageCircle } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { FREE_SHIPPING_THRESHOLD } from "@/lib/shipping";
 
 export default function GlobalCartDrawer() {
   const {
@@ -20,10 +21,10 @@ export default function GlobalCartDrawer() {
 
   if (!isCartDrawerOpen) return null;
 
-  const freeShippingThreshold = 1200;
+  const freeShippingThreshold = FREE_SHIPPING_THRESHOLD;
   const freeShippingEligible = cartTotal >= freeShippingThreshold;
-  const shippingFee = cartTotal === 0 ? 0 : freeShippingEligible ? 0 : 80;
-  const total = cartTotal + shippingFee;
+  const shippingFee = cartTotal === 0 || freeShippingEligible ? 0 : null;
+  const total = cartTotal;
 
   return (
     <div
@@ -217,11 +218,11 @@ export default function GlobalCartDrawer() {
               <div className="flex justify-between">
                 <span>Express Kitchen Dispatch</span>
                 <span className="font-semibold text-forest-700">
-                  {shippingFee === 0 ? "FREE" : `₹${shippingFee}`}
+                  {shippingFee === 0 ? "FREE" : "By destination"}
                 </span>
               </div>
               <div className="flex justify-between text-base font-serif font-bold text-ink-dark pt-2 border-t border-border-mid">
-                <span>Total Amount</span>
+                <span>{shippingFee === 0 ? "Total Amount" : "Subtotal"}</span>
                 <span className="text-gold-600 font-serif">₹{total}</span>
               </div>
             </div>

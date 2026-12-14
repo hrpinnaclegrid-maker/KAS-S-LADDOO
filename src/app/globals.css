@@ -1034,7 +1034,17 @@ img {
 
 @media print {
   .no-print { display: none !important; }
-  body { background: white !important; color: black !important; }
+  html, body {
+    height: auto !important;
+    min-height: 0 !important;
+    display: block !important;
+    padding-bottom: 0 !important;
+    background: white !important;
+    color: black !important;
+  }
+  #main-content {
+    display: block !important;
+  }
   .btn { border: 1px solid #000 !important; }
 }
 

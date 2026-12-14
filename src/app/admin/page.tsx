@@ -856,9 +856,9 @@ export default function AdminPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F4F5F1] flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-[#F4F5F1] flex flex-col lg:flex-row print:block print:min-h-0 print:bg-white">
       {/* LEFT SIDEBAR (Desktop) */}
-      <aside className="hidden lg:flex lg:w-64 xl:w-72 bg-[#10261B] text-[#FAF5EB] flex-col justify-between shrink-0 sticky top-0 h-screen border-r border-[#1F4230] print:hidden">
+      <aside className="hidden lg:flex lg:w-64 xl:w-72 bg-[#10261B] text-[#FAF5EB] flex-col justify-between shrink-0 sticky top-0 h-screen border-r border-[#1F4230] print:hidden no-print">
         <div className="p-5 space-y-6 overflow-y-auto">
           {/* Brand */}
           <div className="flex items-center gap-3 pb-4 border-b border-[#1F4230]">

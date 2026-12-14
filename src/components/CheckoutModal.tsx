@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { X, CheckCircle, ShieldCheck, Truck, MessageCircle, AlertCircle, Loader2, Clock } from "lucide-react";
 import { CartItem, CustomerOrder } from "@/types";
 import { getOrderDispatchInfo } from "@/lib/bookingCutoff";
+import { calculateShipping, isValidIndianPincode } from "@/lib/shipping";
 
 interface CheckoutModalProps {
   isOpen: boolean;
@@ -25,7 +26,7 @@ export default function CheckoutModal({
     address: "",
     city: "",
     pincode: "",
-    paymentMethod: "upi" as "upi" | "cod",
+    paymentMethod: "upi" as const,
     orderNotes: ""
   });
   const [loading, setLoading] = useState(false);
@@ -34,7 +35,12 @@ export default function CheckoutModal({
   if (!isOpen) return null;
 
   const subtotal = cart.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
-  const shippingFee = subtotal >= 1200 ? 0 : 80;
+  const shippingInfo = calculateShipping({
+    pincode: formData.pincode,
+    city: formData.city,
+    subtotal,
+  });
+  const shippingFee = shippingInfo.fee;
   const totalAmount = subtotal + shippingFee;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -43,6 +49,11 @@ export default function CheckoutModal({
 
     if (!formData.customerName.trim() || !formData.phone.trim() || !formData.address.trim() || !formData.city.trim() || !formData.pincode.trim()) {
       setError("Please fill in your name, contact phone, delivery address, city, and pincode.");
+      return;
+    }
+
+    if (!isValidIndianPincode(formData.pincode)) {
+      setError("Please enter a valid 6-digit Indian pincode so we can calculate your destination delivery charges.");
       return;
     }
 
@@ -206,55 +217,54 @@ export default function CheckoutModal({
               <input
                 type="text"
                 required
+                maxLength={6}
                 placeholder="e.g. 110025"
                 value={formData.pincode}
-                onChange={(e) => setFormData({ ...formData, pincode: e.target.value })}
+                onChange={(e) => setFormData({ ...formData, pincode: e.target.value.replace(/\D/g, "").slice(0, 6) })}
                 className="w-full px-3.5 py-2 text-xs sm:text-sm bg-white border border-[#E5DAC6] rounded-xl focus:ring-2 focus:ring-[#C28833]/40 outline-none"
               />
             </div>
           </div>
 
+          <div className="bg-[#FAF6EE] border border-[#E5DAC6] rounded-xl p-2.5 text-xs flex items-center justify-between gap-2">
+            <span className="text-[#4A3E31] flex items-center gap-1.5">
+              <Truck className="w-3.5 h-3.5 text-[#C28833] shrink-0" />
+              {shippingInfo.isDestinationResolved ? (
+                <span>
+                  Zone: <strong>{shippingInfo.zoneLabel}</strong>
+                  {shippingInfo.estimatedDays ? ` (${shippingInfo.estimatedDays})` : ""}
+                </span>
+              ) : (
+                <span>Enter pincode or city for delivery charge</span>
+              )}
+            </span>
+            <span className="font-bold text-[#1C3D2B] shrink-0">
+              {shippingInfo.isDestinationResolved
+                ? shippingInfo.isFreeShipping
+                  ? "FREE"
+                  : `₹${shippingFee}`
+                : "--"}
+            </span>
+          </div>
+
           {/* Payment Method */}
           <div>
             <label className="block text-xs font-semibold text-[#4A3E31] mb-1.5">
-              Payment Preference
+              Payment Method
             </label>
-            <div className="grid grid-cols-2 gap-3 text-xs">
-              <label
-                className={`p-3 rounded-xl border flex items-center space-x-2 cursor-pointer transition-all ${
-                  formData.paymentMethod === "upi"
-                    ? "border-[#C28833] bg-amber-50/60 font-semibold text-[#27211A]"
-                    : "border-[#E5DAC6] bg-white text-[#5C4D3D]"
-                }`}
-              >
+            <div className="p-3 rounded-xl border border-[#C28833] bg-amber-50/60 flex items-center justify-between text-xs font-semibold text-[#27211A]">
+              <div className="flex items-center space-x-2">
                 <input
                   type="radio"
                   name="paymentMethod"
                   value="upi"
-                  checked={formData.paymentMethod === "upi"}
-                  onChange={() => setFormData({ ...formData, paymentMethod: "upi" })}
+                  checked={true}
+                  readOnly
                   className="accent-[#C28833]"
                 />
-                <span>Instant UPI / QR Code</span>
-              </label>
-
-              <label
-                className={`p-3 rounded-xl border flex items-center space-x-2 cursor-pointer transition-all ${
-                  formData.paymentMethod === "cod"
-                    ? "border-[#C28833] bg-amber-50/60 font-semibold text-[#27211A]"
-                    : "border-[#E5DAC6] bg-white text-[#5C4D3D]"
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="paymentMethod"
-                  value="cod"
-                  checked={formData.paymentMethod === "cod"}
-                  onChange={() => setFormData({ ...formData, paymentMethod: "cod" })}
-                  className="accent-[#C28833]"
-                />
-                <span>Cash / UPI on Delivery</span>
-              </label>
+                <span>Instant UPI / QR Code (Prepaid Only)</span>
+              </div>
+              <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" />
             </div>
           </div>
 

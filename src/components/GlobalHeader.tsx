@@ -49,7 +49,7 @@ export default function GlobalHeader() {
           100% VEGETARIAN
         </span>
         <span className="truncate text-[#E5EFE8]">
-          <strong className="text-gold-200">KAS Nourish &amp; Nurture Foods</strong> &bull; Prepared Fresh Daily &bull; Zero Refined Sugar &bull; Free Dispatch over ₹1,200
+          <strong className="text-gold-200">KAS Nourish &amp; Nurture Foods</strong> &bull; Prepared Fresh Daily &bull; Zero Refined Sugar &bull; Free Dispatch over ₹2,500
         </span>
       </div>
 

@@ -290,7 +290,7 @@ export default function StaffPortalView({
   const renderOrderCard = (order: CustomerOrder) => {
     const orderBoxCount = order.items.reduce((sum, i) => sum + i.quantity, 0);
     const beforeCutoff = isOrderBeforeCutoff(order.createdAt);
-    const isCodPending = order.paymentMethod === "cod" && order.paymentStatus !== "Paid";
+    const isCodPending = (order.paymentMethod as string) === "cod" && order.paymentStatus !== "Paid";
     const currentStepIdx = FULFILLMENT_STEPS.indexOf(order.status);
     const isHistoryOpen = Boolean(expandedHistoryIds[order.id]);
 
@@ -565,9 +565,9 @@ export default function StaffPortalView({
   };
 
   return (
-    <div className="min-h-screen bg-[#F4F5F1] flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-[#F4F5F1] flex flex-col lg:flex-row print:block print:min-h-0 print:bg-white">
       {/* LEFT SIDEBAR (Desktop - matches Admin Executive Shell) */}
-      <aside className="hidden lg:flex lg:w-64 xl:w-72 bg-[#10261B] text-[#FAF5EB] flex-col justify-between shrink-0 sticky top-0 h-screen border-r border-[#1F4230] print:hidden">
+      <aside className="hidden lg:flex lg:w-64 xl:w-72 bg-[#10261B] text-[#FAF5EB] flex-col justify-between shrink-0 sticky top-0 h-screen border-r border-[#1F4230] print:hidden no-print">
         <div className="p-5 space-y-6 overflow-y-auto">
           {/* Brand */}
           <div className="flex items-center gap-3 pb-4 border-b border-[#1F4230]">
@@ -658,9 +658,9 @@ export default function StaffPortalView({
       </aside>
 
       {/* MAIN WORKSPACE */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 print:block">
         {/* Top Executive Bar */}
-        <header className="bg-white border-b border-border-light px-4 sm:px-6 lg:px-8 py-4 sticky top-0 z-30 print:hidden">
+        <header className="bg-white border-b border-border-light px-4 sm:px-6 lg:px-8 py-4 sticky top-0 z-30 print:hidden no-print">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h1 className="text-xl sm:text-2xl font-serif font-bold text-ink-dark">
@@ -735,7 +735,7 @@ export default function StaffPortalView({
         </header>
 
         {/* Main Content Canvas (Screen) */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto space-y-6 print:hidden">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto space-y-6 print:hidden no-print">
           {/* Executive KPI Strip — Separate Cards for Packing, Boxes, Dispatched, Delivered & Cut-Off */}
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 print:hidden">
             <Card

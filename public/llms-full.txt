@@ -52,7 +52,7 @@
 ## Services & Ordering
 
 - **Online Storefront:** `/shop` and `/checkout` (Cart & Order Tracking at `/cart` and `/track`)
-- **Free Shipping:** Free dispatch on orders over ₹1,200 across India.
+- **Free Shipping:** Free dispatch on orders over ₹2,500 across India.
 - **Dietary Consultation:** Personalized nutrition and mindful eating consultations bookable at `/consult`.
 - **Customer Care:** +91 97739 00847 | `drafroz1@gmail.com`
 

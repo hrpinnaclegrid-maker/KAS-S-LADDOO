@@ -70,7 +70,7 @@ export default function BillsTab({ bills, setBills, products }: BillsTabProps) {
   const [discount, setDiscount] = useState(0);
   const [shippingFee, setShippingFee] = useState(0);
   const [taxPercent, setTaxPercent] = useState(0);
-  const [paymentMethod, setPaymentMethod] = useState<"upi" | "cod" | "bank_transfer" | "cash">("upi");
+  const [paymentMethod, setPaymentMethod] = useState<"upi" | "bank_transfer" | "cash">("upi");
   const [notes, setNotes] = useState("");
   const [items, setItems] = useState<BillLineItem[]>([]);
 
@@ -760,7 +760,6 @@ export default function BillsTab({ bills, setBills, products }: BillsTabProps) {
                       <option value="upi">UPI</option>
                       <option value="cash">Cash</option>
                       <option value="bank_transfer">Bank Transfer</option>
-                      <option value="cod">COD</option>
                     </select>
                   </div>
                 </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import {
   ShieldCheck,
@@ -20,6 +20,7 @@ import {
   Clock,
 } from "lucide-react";
 import { getOrderDispatchInfo } from "@/lib/bookingCutoff";
+import { calculateShipping, isValidIndianPincode } from "@/lib/shipping";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import { useCart } from "@/context/CartContext";
 import { openRazorpayCheckout } from "@/lib/razorpay";
@@ -37,15 +38,25 @@ export default function CheckoutPage() {
     address: "",
     city: "",
     pincode: "",
-    paymentMethod: "upi" as "upi" | "cod",
+    paymentMethod: "upi" as const,
     orderNotes: "",
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [placedOrder, setPlacedOrder] = useState<CustomerOrder | null>(null);
   const [copied, setCopied] = useState(false);
+  const [dispatchInfo, setDispatchInfo] = useState<ReturnType<typeof getOrderDispatchInfo> | null>(null);
 
-  const shippingFee = cartTotal >= 1200 ? 0 : 80;
+  useEffect(() => {
+    setDispatchInfo(getOrderDispatchInfo());
+  }, []);
+
+  const shippingInfo = calculateShipping({
+    pincode: formData.pincode,
+    city: formData.city,
+    subtotal: cartTotal,
+  });
+  const shippingFee = shippingInfo.fee;
   const totalAmount = cartTotal + shippingFee;
 
   const createFinalOrder = async (paymentMeta?: { razorpayOrderId: string; razorpayPaymentId: string }) => {
@@ -106,6 +117,11 @@ export default function CheckoutPage() {
       return;
     }
 
+    if (!isValidIndianPincode(formData.pincode)) {
+      setError("Please enter a valid 6-digit Indian pincode so we can calculate your destination delivery charges.");
+      return;
+    }
+
     if (cart.length === 0) {
       setError("Your shopping bag is empty.");
       return;
@@ -114,42 +130,36 @@ export default function CheckoutPage() {
     setLoading(true);
 
     try {
-      if (formData.paymentMethod === "upi") {
-        await openRazorpayCheckout({
-          amount: totalAmount,
-          receipt: `ord_${Date.now()}`,
-          description: `KAS Laddu Order (${cart.length} item${cart.length > 1 ? "s" : ""})`,
-          prefill: {
-            name: formData.customerName.trim(),
-            email: formData.email.trim() || undefined,
-            contact: formData.phone.trim(),
-          },
-          notes: {
-            city: formData.city.trim(),
-            pincode: formData.pincode.trim(),
-          },
-          onSuccess: async (paymentMeta) => {
-            try {
-              await createFinalOrder(paymentMeta);
-            } catch (err: any) {
-              setError(err.message || "Payment succeeded but order saving failed. Please contact support.");
-            } finally {
-              setLoading(false);
-            }
-          },
-          onError: (msg) => {
-            setError(msg);
+      await openRazorpayCheckout({
+        amount: totalAmount,
+        receipt: `ord_${Date.now()}`,
+        description: `KAS Laddu Order (${cart.length} item${cart.length > 1 ? "s" : ""})`,
+        prefill: {
+          name: formData.customerName.trim(),
+          email: formData.email.trim() || undefined,
+          contact: formData.phone.trim(),
+        },
+        notes: {
+          city: formData.city.trim(),
+          pincode: formData.pincode.trim(),
+        },
+        onSuccess: async (paymentMeta) => {
+          try {
+            await createFinalOrder(paymentMeta);
+          } catch (err: any) {
+            setError(err.message || "Payment succeeded but order saving failed. Please contact support.");
+          } finally {
             setLoading(false);
-          },
-          onDismiss: () => {
-            setLoading(false);
-          },
-        });
-        return;
-      }
-
-      await createFinalOrder();
-      setLoading(false);
+          }
+        },
+        onError: (msg) => {
+          setError(msg);
+          setLoading(false);
+        },
+        onDismiss: () => {
+          setLoading(false);
+        },
+      });
     } catch (err: any) {
       setError(err.message || "An unexpected error occurred. Please try again.");
       setLoading(false);
@@ -220,7 +230,7 @@ export default function CheckoutPage() {
               <div className="bg-amber-50/80 border border-amber-200 rounded-xl p-2.5 text-[11px] text-amber-900 flex items-start gap-2 mt-2">
                 <Clock className="w-3.5 h-3.5 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
                 <span>
-                  <strong>Estimated Dispatch:</strong> {getOrderDispatchInfo().dynamicStatusMessage}
+                  <strong>Estimated Dispatch:</strong> {dispatchInfo?.dynamicStatusMessage || "Freshly prepared daily with 12:00 PM IST cut-off."}
                 </span>
               </div>
             </Card>
@@ -271,7 +281,7 @@ export default function CheckoutPage() {
                 <div className="space-y-0.5">
                   <div className="font-bold">Order Cut-Off &amp; 24-Hour Fresh Dispatch Policy</div>
                   <div>
-                    {getOrderDispatchInfo().dynamicStatusMessage} Daily cut-off is <strong>12:00 PM (1200 hrs IST)</strong> — no instant or same-day dispatch.
+                    {dispatchInfo?.dynamicStatusMessage || "Freshly prepared daily."} Daily cut-off is <strong>12:00 PM (1200 hrs IST)</strong> — no instant or same-day dispatch.
                   </div>
                 </div>
               </div>
@@ -346,10 +356,34 @@ export default function CheckoutPage() {
                   <Input
                     label="Pincode *"
                     required
+                    maxLength={6}
                     placeholder="e.g. 110025"
                     value={formData.pincode}
-                    onChange={(e) => setFormData({ ...formData, pincode: e.target.value })}
+                    onChange={(e) => setFormData({ ...formData, pincode: e.target.value.replace(/\D/g, "").slice(0, 6) })}
                   />
+                </div>
+
+                <div className="bg-surface-warm border border-border-mid rounded-xl p-3.5 text-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                  <div className="flex items-center gap-2 text-ink-dark">
+                    <Truck className="w-4 h-4 text-gold-600 shrink-0" aria-hidden="true" />
+                    {shippingInfo.isDestinationResolved ? (
+                      <span>
+                        Destination Zone: <strong>{shippingInfo.zoneLabel}</strong>
+                        {shippingInfo.estimatedDays ? ` • Est. ${shippingInfo.estimatedDays}` : ""}
+                      </span>
+                    ) : (
+                      <span className="text-ink-muted">
+                        Enter your 6-digit pincode or city to calculate destination delivery charges.
+                      </span>
+                    )}
+                  </div>
+                  <span className="font-bold text-forest-700 shrink-0">
+                    {shippingInfo.isDestinationResolved
+                      ? shippingInfo.isFreeShipping
+                        ? "FREE (Order ≥ ₹2,500)"
+                        : `Delivery: ₹${shippingFee}`
+                      : "Pending destination"}
+                  </span>
                 </div>
 
                 <Input
@@ -364,64 +398,70 @@ export default function CheckoutPage() {
               <div className="space-y-4">
                 <h3 className="font-serif font-bold text-base text-ink-dark border-b border-border-light pb-2 flex items-center gap-2">
                   <CreditCard className="w-4 h-4 text-gold-600" aria-hidden="true" />
-                  3. Payment Preference
+                  3. Online Payment
                 </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <label
-                    className={`p-4 rounded-xl border flex items-center gap-3 cursor-pointer transition-all ${
-                      formData.paymentMethod === "upi"
-                        ? "border-gold-500 bg-amber-50/70 font-bold text-ink-dark"
-                        : "border-border-mid bg-surface-warm text-ink-muted"
-                    }`}
-                  >
+                <div className="p-4 rounded-xl border border-gold-500 bg-amber-50/70 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
                     <input
                       type="radio"
                       name="paymentMethod"
                       value="upi"
-                      checked={formData.paymentMethod === "upi"}
-                      onChange={() => setFormData({ ...formData, paymentMethod: "upi" })}
+                      checked={true}
+                      readOnly
                       className="accent-gold-600"
                     />
-                    <span>Instant UPI / QR Code (Recommended)</span>
-                  </label>
-
-                  <label
-                    className={`p-4 rounded-xl border flex items-center gap-3 cursor-pointer transition-all ${
-                      formData.paymentMethod === "cod"
-                        ? "border-gold-500 bg-amber-50/70 font-bold text-ink-dark"
-                        : "border-border-mid bg-surface-warm text-ink-muted"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="paymentMethod"
-                      value="cod"
-                      checked={formData.paymentMethod === "cod"}
-                      onChange={() => setFormData({ ...formData, paymentMethod: "cod" })}
-                      className="accent-gold-600"
-                    />
-                    <span>Cash / UPI on Delivery</span>
-                  </label>
+                    <div>
+                      <span className="font-bold text-ink-dark block text-sm">
+                        Instant UPI / QR Code / Cards
+                      </span>
+                      <span className="text-[11px] text-ink-muted">
+                        Prepaid orders only • Cash on Delivery is not available
+                      </span>
+                    </div>
+                  </div>
+                  <ShieldCheck className="w-5 h-5 text-emerald-700 shrink-0" aria-hidden="true" />
                 </div>
               </div>
 
               {/* Total & Confirm Button */}
-              <div className="pt-4 border-t border-border-light flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div>
-                  <span className="text-[11px] text-ink-muted block font-semibold">Total Payable</span>
-                  <span className="font-serif font-bold text-2xl text-gold-600">₹{totalAmount}</span>
+              <div className="pt-4 border-t border-border-light space-y-4">
+                <div className="text-xs text-ink-muted space-y-1.5 bg-surface-warm p-3.5 rounded-xl border border-border-light">
+                  <div className="flex justify-between">
+                    <span>Items Subtotal</span>
+                    <span className="font-semibold text-ink-dark">₹{cartTotal}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>
+                      Delivery Charges
+                      {shippingInfo.isDestinationResolved ? ` (${shippingInfo.zoneLabel})` : ""}
+                    </span>
+                    <span className="font-semibold text-forest-700">
+                      {!shippingInfo.isDestinationResolved
+                        ? "Enter pincode"
+                        : shippingFee === 0
+                        ? "FREE"
+                        : `₹${shippingFee}`}
+                    </span>
+                  </div>
                 </div>
 
-                <Button
-                  type="submit"
-                  size="lg"
-                  fullWidth={true}
-                  disabled={loading || cart.length === 0}
-                  isLoading={loading}
-                  leftIcon={loading ? null : <CheckCircle2 className="w-4 h-4" />}
-                >
-                  {loading ? "Confirming Order..." : `Place Order (₹${totalAmount})`}
-                </Button>
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                  <div>
+                    <span className="text-[11px] text-ink-muted block font-semibold">Total Payable</span>
+                    <span className="font-serif font-bold text-2xl text-gold-600">₹{totalAmount}</span>
+                  </div>
+
+                  <Button
+                    type="submit"
+                    size="lg"
+                    fullWidth={true}
+                    disabled={loading || cart.length === 0}
+                    isLoading={loading}
+                    leftIcon={loading ? null : <CheckCircle2 className="w-4 h-4" />}
+                  >
+                    {loading ? "Confirming Order..." : `Pay & Place Order (₹${totalAmount})`}
+                  </Button>
+                </div>
               </div>
             </form>
           </div>

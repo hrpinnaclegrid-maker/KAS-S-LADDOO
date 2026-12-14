@@ -65,7 +65,7 @@ export interface CustomerOrder {
   subtotal: number;
   shippingFee: number;
   totalAmount: number;
-  paymentMethod: "cod" | "upi";
+  paymentMethod: "upi";
   paymentStatus?: "Pending" | "Paid";
   razorpayOrderId?: string;
   razorpayPaymentId?: string;
@@ -146,7 +146,7 @@ export interface CustomerBill {
   taxPercent: number;
   taxAmount: number;
   totalAmount: number;
-  paymentMethod?: "upi" | "cod" | "bank_transfer" | "cash";
+  paymentMethod?: "upi" | "bank_transfer" | "cash";
   razorpayOrderId?: string;
   razorpayPaymentId?: string;
   notes?: string;

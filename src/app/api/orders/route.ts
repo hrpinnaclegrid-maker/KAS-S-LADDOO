@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getOrders, createOrder } from "@/lib/db";
+import { calculateShipping } from "@/lib/shipping";
 
 export async function GET() {
   try {
@@ -22,6 +23,24 @@ export async function POST(request: Request) {
       );
     }
 
+    if (paymentMethod === "cod") {
+      return NextResponse.json(
+        { success: false, error: "Cash on Delivery is not available. Please complete payment online via UPI." },
+        { status: 400 }
+      );
+    }
+
+    const numericSubtotal = Number(subtotal) || 0;
+    const shippingInfo = calculateShipping({
+      pincode: String(pincode),
+      city: String(city),
+      subtotal: numericSubtotal,
+    });
+    const computedShippingFee = shippingInfo.isDestinationResolved
+      ? shippingInfo.fee
+      : Number(shippingFee) || 0;
+    const computedTotalAmount = numericSubtotal + computedShippingFee;
+
     const order = await createOrder({
       customerName,
       phone,
@@ -30,10 +49,10 @@ export async function POST(request: Request) {
       city,
       pincode,
       items,
-      subtotal: Number(subtotal) || 0,
-      shippingFee: Number(shippingFee) || 0,
-      totalAmount: Number(totalAmount) || 0,
-      paymentMethod: paymentMethod || "upi",
+      subtotal: numericSubtotal,
+      shippingFee: computedShippingFee,
+      totalAmount: computedTotalAmount,
+      paymentMethod: "upi",
       paymentStatus: paymentStatus || (razorpayPaymentId ? "Paid" : "Pending"),
       razorpayOrderId: razorpayOrderId || undefined,
       razorpayPaymentId: razorpayPaymentId || undefined,
